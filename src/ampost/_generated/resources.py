@@ -599,7 +599,7 @@ class Feedback:
         """
         Report a bug or suggest a change
 
-        Send the Ampost team a bug report or a suggestion. When an Ampost call fails in a way you can't explain or fix, report it with the `request` you sent (method, path or tool, body) and the `error` you got (status, code, message, `X-Request-Id`). Ampost adds the user's plan and connected accounts with their health. Fields named like secrets and Ampost keys in strings are removed; don't send credentials. Any valid key may call it, at most 10 reports an hour and 20 a day (5 a day with a screenshot); it is not counted toward the plan's 30-day API requests.
+        Send the Ampost team a bug report or a suggestion. Send one only when the user asks or agrees: when an Ampost call fails in a way you can't explain or fix, offer to report it, and once the user agrees, send the `request` you sent (method, path or tool, body) and the `error` you got (status, code, message, `X-Request-Id`). Ampost adds the user's plan and connected accounts with their health. Fields named like secrets and Ampost keys in strings are removed; don't send credentials. Any valid key may call it, at most 10 reports an hour and 20 a day (5 a day with a screenshot); it is not counted toward the plan's 30-day API requests.
 
         MCP tool: `feedback_submit`. Key scope: none (any key).
 
@@ -1194,7 +1194,7 @@ class AsyncFeedback:
         """
         Report a bug or suggest a change
 
-        Send the Ampost team a bug report or a suggestion. When an Ampost call fails in a way you can't explain or fix, report it with the `request` you sent (method, path or tool, body) and the `error` you got (status, code, message, `X-Request-Id`). Ampost adds the user's plan and connected accounts with their health. Fields named like secrets and Ampost keys in strings are removed; don't send credentials. Any valid key may call it, at most 10 reports an hour and 20 a day (5 a day with a screenshot); it is not counted toward the plan's 30-day API requests.
+        Send the Ampost team a bug report or a suggestion. Send one only when the user asks or agrees: when an Ampost call fails in a way you can't explain or fix, offer to report it, and once the user agrees, send the `request` you sent (method, path or tool, body) and the `error` you got (status, code, message, `X-Request-Id`). Ampost adds the user's plan and connected accounts with their health. Fields named like secrets and Ampost keys in strings are removed; don't send credentials. Any valid key may call it, at most 10 reports an hour and 20 a day (5 a day with a screenshot); it is not counted toward the plan's 30-day API requests.
 
         MCP tool: `feedback_submit`. Key scope: none (any key).
 
