@@ -1116,6 +1116,22 @@ class PostTarget(TypedDict):
     platforms: List[Literal["instagram", "facebook", "linkedin", "tiktok", "threads", "twitter", "discord", "telegram", "bluesky", "youtube", "pinterest"]]
 
 
+class PostApproval(TypedDict):
+    #: Approval mode: `pending` waits for an approver, `approved` was approved (then scheduled or published), `rejected` was turned down (see `reason`); the post stays a `draft` until approved
+    status: Literal["pending", "approved", "rejected"]
+    #: When the proposer wants it published. On approval a future time schedules it; null or a time already past publishes it right away
+    proposedFor: Optional[str]
+    #: Why an approver rejected it (`rejected` only); null otherwise
+    reason: Optional[str]
+    #: User id of the member who submitted it (null once that account is deleted)
+    requestedBy: Optional[str]
+    #: When it was last submitted
+    requestedAt: str
+    #: User id of the approver who approved or rejected it; null while it waits
+    decidedBy: Optional[str]
+    decidedAt: Optional[str]
+
+
 class Post(TypedDict):
     id: str
     #: Post status. `deleted`: every account's post was deleted from its platform (posts_unpublish).
@@ -1141,6 +1157,8 @@ class Post(TypedDict):
     createdBy: str
     #: Your own object from posts_create, unchanged. Webhook post events carry it too.
     metadata: Optional[Dict[str, Any]]
+    #: Approval mode: present once the post was submitted for approval (posts_submit, or posts_create by a caller whose posts need approval). Absent otherwise.
+    approval: NotRequired[PostApproval]
     platformPosts: List[PlatformPost]
     #: ISO 8601 timestamp
     createdAt: str
@@ -1277,6 +1295,16 @@ class UpdatePostRequest(TypedDict):
     options: NotRequired[PostOptionsUpdate]
     #: New publish time; null turns the post back into a draft
     scheduledFor: NotRequired[Optional[str]]
+
+
+class SubmitPostRequest(TypedDict):
+    #: When you want it published, ISO 8601. On approval a future time schedules it, and a time already past (or none) publishes it right away. Omitted: the time proposed before, else none.
+    proposedFor: NotRequired[Optional[str]]
+
+
+class RejectPostRequest(TypedDict):
+    #: Why it is rejected, up to 1000 characters. Stored on the post (`approval.reason`) for the proposer, its API key or agent, and sent in the `post.rejected` webhook event.
+    reason: str
 
 
 class UnpublishPostRequest(TypedDict):
@@ -1524,7 +1552,7 @@ class Webhook(TypedDict):
     id: str
     url: str
     description: Optional[str]
-    events: List[Literal["post.scheduled", "post.unscheduled", "post.discarded", "post.published", "post.partial", "post.failed", "post.platform.published", "post.platform.failed", "post.platform.deleted", "post.platform.edited", "account.connected", "account.disconnected", "account.needs_reconnect", "analytics.synced"]]
+    events: List[Literal["post.scheduled", "post.unscheduled", "post.discarded", "post.published", "post.partial", "post.failed", "post.platform.published", "post.platform.failed", "post.platform.deleted", "post.platform.edited", "post.approval_requested", "post.approved", "post.rejected", "account.connected", "account.disconnected", "account.needs_reconnect", "analytics.synced"]]
     #: Signing secret (`whsec_...`). Verify `Ampost-Signature` with it. Only in the create response and in an update with `rotateSecret`: store it then. Lost it? Rotate it.
     secret: NotRequired[str]
     #: `whsec_…` and the secret's last 4 characters, to tell secrets apart
@@ -1553,7 +1581,7 @@ class CreateWebhookRequest(TypedDict):
     #: Public https URL that receives the events. Private, loopback, internal and Ampost's own hosts are rejected.
     url: str
     #: Events to send to this URL
-    events: List[Literal["post.scheduled", "post.unscheduled", "post.discarded", "post.published", "post.partial", "post.failed", "post.platform.published", "post.platform.failed", "post.platform.deleted", "post.platform.edited", "account.connected", "account.disconnected", "account.needs_reconnect", "analytics.synced"]]
+    events: List[Literal["post.scheduled", "post.unscheduled", "post.discarded", "post.published", "post.partial", "post.failed", "post.platform.published", "post.platform.failed", "post.platform.deleted", "post.platform.edited", "post.approval_requested", "post.approved", "post.rejected", "account.connected", "account.disconnected", "account.needs_reconnect", "analytics.synced"]]
     #: Your note for this webhook, at most 200 characters
     description: NotRequired[Optional[str]]
 
@@ -1563,7 +1591,7 @@ class UpdateWebhookRequest(TypedDict):
     #: Public https URL that receives the events. Private, loopback, internal and Ampost's own hosts are rejected.
     url: NotRequired[str]
     #: Events to send to this URL
-    events: NotRequired[List[Literal["post.scheduled", "post.unscheduled", "post.discarded", "post.published", "post.partial", "post.failed", "post.platform.published", "post.platform.failed", "post.platform.deleted", "post.platform.edited", "account.connected", "account.disconnected", "account.needs_reconnect", "analytics.synced"]]]
+    events: NotRequired[List[Literal["post.scheduled", "post.unscheduled", "post.discarded", "post.published", "post.partial", "post.failed", "post.platform.published", "post.platform.failed", "post.platform.deleted", "post.platform.edited", "post.approval_requested", "post.approved", "post.rejected", "account.connected", "account.disconnected", "account.needs_reconnect", "analytics.synced"]]]
     #: Your note for this webhook, at most 200 characters
     description: NotRequired[Optional[str]]
     #: Turn the webhook on or off. Turning it on clears `disabledReason` and the failure count.
@@ -1578,7 +1606,7 @@ class WebhookDelivery(TypedDict):
     webhookId: str
     #: Event id, sent as `Ampost-Event-Id`. The same on retries and redeliveries: dedupe on it.
     eventId: str
-    eventType: Union[Literal["post.scheduled", "post.unscheduled", "post.discarded", "post.published", "post.partial", "post.failed", "post.platform.published", "post.platform.failed", "post.platform.deleted", "post.platform.edited", "account.connected", "account.disconnected", "account.needs_reconnect", "analytics.synced"], Literal["webhook.test"]]
+    eventType: Union[Literal["post.scheduled", "post.unscheduled", "post.discarded", "post.published", "post.partial", "post.failed", "post.platform.published", "post.platform.failed", "post.platform.deleted", "post.platform.edited", "post.approval_requested", "post.approved", "post.rejected", "account.connected", "account.disconnected", "account.needs_reconnect", "analytics.synced"], Literal["webhook.test"]]
     #: `pending`: waiting for its first attempt or a retry (1 min, 5 min, 30 min, 2 h, 6 h, 12 h and 24 h after failures, 8 attempts in all). `delivering`: being sent. `succeeded`: your URL answered 2xx. `failed`: no attempts left.
     status: Literal["pending", "delivering", "succeeded", "failed"]
     attempts: int
@@ -1608,7 +1636,7 @@ class WebhookDeliveryList(TypedDict):
 class WebhookEvent(TypedDict):
     #: Event id, also in `Ampost-Event-Id`. Retries and redeliveries keep it: dedupe on it.
     id: str
-    type: Union[Literal["post.scheduled", "post.unscheduled", "post.discarded", "post.published", "post.partial", "post.failed", "post.platform.published", "post.platform.failed", "post.platform.deleted", "post.platform.edited", "account.connected", "account.disconnected", "account.needs_reconnect", "analytics.synced"], Literal["webhook.test"]]
+    type: Union[Literal["post.scheduled", "post.unscheduled", "post.discarded", "post.published", "post.partial", "post.failed", "post.platform.published", "post.platform.failed", "post.platform.deleted", "post.platform.edited", "post.approval_requested", "post.approved", "post.rejected", "account.connected", "account.disconnected", "account.needs_reconnect", "analytics.synced"], Literal["webhook.test"]]
     #: When the event happened
     createdAt: str
     #: The event's data; see each event type
@@ -1710,7 +1738,7 @@ class WorkspaceMember(TypedDict):
     userId: str
     name: Optional[str]
     email: str
-    role: Literal["owner", "admin", "editor", "viewer"]
+    role: Literal["owner", "admin", "approver", "editor", "viewer"]
     #: ISO 8601 timestamp
     joinedAt: str
 
@@ -1718,7 +1746,7 @@ class WorkspaceMember(TypedDict):
 class WorkspaceAccess(TypedDict):
     """What this call may do here, after the key's and your role's limits"""
     #: What this key or connection may do: its scopes within your role
-    scopes: List[Literal["posts:read", "posts:write", "accounts:read", "accounts:write", "media:write", "analytics:read", "webhooks:write"]]
+    scopes: List[Literal["posts:read", "posts:write", "posts:propose", "accounts:read", "accounts:write", "media:write", "analytics:read", "webhooks:write"]]
     #: The platform sets it may reach; null for every set
     platformSetIds: Optional[List[str]]
 
@@ -1731,7 +1759,7 @@ class Workspace(TypedDict):
     #: Your user id: the member the key or connection acts as
     userId: str
     #: Your role in the workspace
-    role: Literal["owner", "admin", "editor", "viewer"]
+    role: Literal["owner", "admin", "approver", "editor", "viewer"]
     #: What this call may do here, after the key's and your role's limits
     access: WorkspaceAccess
     #: Everyone in the workspace, Owner first
