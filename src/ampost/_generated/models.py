@@ -1137,6 +1137,8 @@ class Post(TypedDict):
     #: The platform set whose queue slot the post holds (`useQueue`); null once it is rescheduled or was not queued
     queuePlatformSetId: Optional[str]
     source: Optional[Literal["api", "mcp", "dashboard", "canary"]]
+    #: User id of the workspace member who created the post (workspace_get lists the members with their names). It stays the same when someone else edits or publishes it.
+    createdBy: str
     #: Your own object from posts_create, unchanged. Webhook post events carry it too.
     metadata: Optional[Dict[str, Any]]
     platformPosts: List[PlatformPost]
@@ -1701,6 +1703,39 @@ class ImportPostsCsvResult(TypedDict):
     warnings: List[ImportPostsCsvResultWarningsItem]
     #: One result per row, in file order
     rows: List[ImportRowResult]
+
+
+class WorkspaceMember(TypedDict):
+    #: The member's user id; posts' `createdBy` holds it
+    userId: str
+    name: Optional[str]
+    email: str
+    role: Literal["owner", "admin", "editor", "viewer"]
+    #: ISO 8601 timestamp
+    joinedAt: str
+
+
+class WorkspaceAccess(TypedDict):
+    """What this call may do here, after the key's and your role's limits"""
+    #: What this key or connection may do: its scopes within your role
+    scopes: List[Literal["posts:read", "posts:write", "accounts:read", "accounts:write", "media:write", "analytics:read", "webhooks:write"]]
+    #: The platform sets it may reach; null for every set
+    platformSetIds: Optional[List[str]]
+
+
+class Workspace(TypedDict):
+    id: str
+    name: str
+    #: True for the user's own workspace, false for a team workspace
+    personal: bool
+    #: Your user id: the member the key or connection acts as
+    userId: str
+    #: Your role in the workspace
+    role: Literal["owner", "admin", "editor", "viewer"]
+    #: What this call may do here, after the key's and your role's limits
+    access: WorkspaceAccess
+    #: Everyone in the workspace, Owner first
+    members: List[WorkspaceMember]
 
 
 class FeedbackSubmitBodyRequest(TypedDict):

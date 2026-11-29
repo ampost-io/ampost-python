@@ -14,6 +14,25 @@ if TYPE_CHECKING:
     from .._client import AsyncAmpost, Ampost
 
 
+class Workspaces:
+    """``workspaces`` operations."""
+
+    def __init__(self, client: Ampost) -> None:
+        self._client = client
+
+    def workspace_get(self, **options: Unpack[RequestOptions]) -> models.Workspace:
+        """
+        Get the current workspace
+
+        Return the workspace this key or connection acts in: its `id`, `name` and whether it is your `personal` one, your `userId` and `role` there, `access` (the scopes and platform sets this call may use, already narrowed to your role) and its `members` with their user id, name, email and role. Every post, account and platform set you reach belongs to this workspace; a key or connection works in one workspace only, so to act in another, use a key made there. A post's `createdBy` is one of the members' `userId`: use this to say who created a post. Any valid key may call it.
+
+        MCP tool: `workspace_get`. Key scope: none (any key).
+
+        ``GET /api/workspaces/current``
+        """
+        return self._client._request("GET", "/api/workspaces/current", options=options)  # type: ignore[no-any-return]
+
+
 class Platforms:
     """``platforms`` operations."""
 
@@ -607,6 +626,25 @@ class Feedback:
         Sends an ``Idempotency-Key``: yours (``idempotency_key=``), or a generated one kept across retries.
         """
         return self._client._request("POST", "/api/feedback", body=body, idempotent=True, options=options)  # type: ignore[no-any-return]
+
+
+class AsyncWorkspaces:
+    """``workspaces`` operations."""
+
+    def __init__(self, client: AsyncAmpost) -> None:
+        self._client = client
+
+    async def workspace_get(self, **options: Unpack[RequestOptions]) -> models.Workspace:
+        """
+        Get the current workspace
+
+        Return the workspace this key or connection acts in: its `id`, `name` and whether it is your `personal` one, your `userId` and `role` there, `access` (the scopes and platform sets this call may use, already narrowed to your role) and its `members` with their user id, name, email and role. Every post, account and platform set you reach belongs to this workspace; a key or connection works in one workspace only, so to act in another, use a key made there. A post's `createdBy` is one of the members' `userId`: use this to say who created a post. Any valid key may call it.
+
+        MCP tool: `workspace_get`. Key scope: none (any key).
+
+        ``GET /api/workspaces/current``
+        """
+        return await self._client._request("GET", "/api/workspaces/current", options=options)  # type: ignore[no-any-return]
 
 
 class AsyncPlatforms:
@@ -1207,6 +1245,7 @@ class AsyncFeedback:
 class _SyncResources:
     """Every resource of the API, one attribute per tag. ``Ampost`` sets them up."""
 
+    workspaces: Workspaces
     platforms: Platforms
     posts: Posts
     media: Media
@@ -1218,6 +1257,7 @@ class _SyncResources:
     feedback: Feedback
 
     def _init_resources(self) -> None:
+        self.workspaces = Workspaces(self)  # type: ignore[arg-type]
         self.platforms = Platforms(self)  # type: ignore[arg-type]
         self.posts = Posts(self)  # type: ignore[arg-type]
         self.media = Media(self)  # type: ignore[arg-type]
@@ -1232,6 +1272,7 @@ class _SyncResources:
 class _AsyncResources:
     """Every resource of the API, one attribute per tag. ``AsyncAmpost`` sets them up."""
 
+    workspaces: AsyncWorkspaces
     platforms: AsyncPlatforms
     posts: AsyncPosts
     media: AsyncMedia
@@ -1243,6 +1284,7 @@ class _AsyncResources:
     feedback: AsyncFeedback
 
     def _init_resources(self) -> None:
+        self.workspaces = AsyncWorkspaces(self)  # type: ignore[arg-type]
         self.platforms = AsyncPlatforms(self)  # type: ignore[arg-type]
         self.posts = AsyncPosts(self)  # type: ignore[arg-type]
         self.media = AsyncMedia(self)  # type: ignore[arg-type]
@@ -1256,6 +1298,7 @@ class _AsyncResources:
 
 #: Every operation, for tests and tooling.
 OPERATIONS: List[Dict[str, Any]] = [
+    {"operation_id": "workspace_get", "resource": "workspaces", "method": "workspace_get", "http_method": "GET", "path": "/api/workspaces/current", "idempotent": False, "paginated": False},
     {"operation_id": "platforms_list", "resource": "platforms", "method": "list", "http_method": "GET", "path": "/api/platforms", "idempotent": False, "paginated": True},
     {"operation_id": "posts_list", "resource": "posts", "method": "list", "http_method": "GET", "path": "/api/posts", "idempotent": False, "paginated": True},
     {"operation_id": "posts_create", "resource": "posts", "method": "create", "http_method": "POST", "path": "/api/posts", "idempotent": True, "paginated": False},

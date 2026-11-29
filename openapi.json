@@ -16,6 +16,227 @@
     }
   ],
   "paths": {
+    "/api/workspaces/current": {
+      "get": {
+        "operationId": "workspace_get",
+        "summary": "Get the current workspace",
+        "description": "Return the workspace this key or connection acts in: its `id`, `name` and whether it is your `personal` one, your `userId` and `role` there, `access` (the scopes and platform sets this call may use, already narrowed to your role) and its `members` with their user id, name, email and role. Every post, account and platform set you reach belongs to this workspace; a key or connection works in one workspace only, so to act in another, use a key made there. A post's `createdBy` is one of the members' `userId`: use this to say who created a post. Any valid key may call it.\n\nMCP tool: `workspace_get`. Key scope: none (any key).",
+        "tags": [
+          "workspaces"
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Get the current workspace",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Id of this request. A valid incoming `X-Request-Id` (8-128 of `A-Z a-z 0-9 . _ : -`) is echoed, otherwise one is generated. Quote it when you contact support.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Size of the operation's token bucket: requests allowed at once, refilled at this many per window",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests allowed right now (tokens left in the bucket)",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "description": "When the bucket is full again, in Unix seconds",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Quota-Limit": {
+                "description": "The plan's API requests per 30 days (`apiRequestsPerMonth`); not sent when no limit applies",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Quota-Remaining": {
+                "description": "API requests left in the 30-day period after this one; at 0 the next call gets 429 `QUOTA_EXCEEDED`",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Quota-Reset": {
+                "description": "When the 30-day period resets, in Unix seconds",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Workspace"
+                },
+                "example": {
+                  "id": "6c2e8a4f-3b1d-4e7a-9f5c-2d8b6e1a4c30",
+                  "name": "Agency",
+                  "personal": false,
+                  "userId": "4e8b2d6f-1a3c-4f7e-9d5b-8c2a6e1f3b90",
+                  "role": "editor",
+                  "access": {
+                    "scopes": [
+                      "posts:read",
+                      "posts:write",
+                      "media:write"
+                    ],
+                    "platformSetIds": [
+                      "0b6e4d2a-9c3f-4e1b-8a7d-5f2c1e9b3d40"
+                    ]
+                  },
+                  "members": [
+                    {
+                      "userId": "1d7f3b9e-5a2c-4e8d-b6f1-9c3a7e2d5b80",
+                      "name": "Ana Owner",
+                      "email": "ana@example.com",
+                      "role": "owner",
+                      "joinedAt": "2026-11-02T09:00:00.000Z"
+                    },
+                    {
+                      "userId": "4e8b2d6f-1a3c-4f7e-9d5b-8c2a6e1f3b90",
+                      "name": "Sam Editor",
+                      "email": "sam@example.com",
+                      "role": "editor",
+                      "joinedAt": "2026-11-12T14:30:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED`. Each code is described under Errors in the docs.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Id of this request. A valid incoming `X-Request-Id` (8-128 of `A-Z a-z 0-9 . _ : -`) is echoed, otherwise one is generated. Quote it when you contact support.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "message": "Send a valid API key as Authorization: Bearer <API key>. Create one at https://ampost.io/app/settings/api-keys; docs: https://ampost.io/docs#authentication"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_SUSPENDED`. Each code is described under Errors in the docs.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Id of this request. A valid incoming `X-Request-Id` (8-128 of `A-Z a-z 0-9 . _ : -`) is echoed, otherwise one is generated. Quote it when you contact support.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED` (the operation's bucket is empty) or `QUOTA_EXCEEDED` (the plan's 30-day API requests or post quota is used up). `details.retryAfterSeconds` matches `Retry-After`.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Id of this request. A valid incoming `X-Request-Id` (8-128 of `A-Z a-z 0-9 . _ : -`) is echoed, otherwise one is generated. Quote it when you contact support.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Size of the operation's token bucket: requests allowed at once, refilled at this many per window",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests allowed right now (tokens left in the bucket)",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "description": "When the bucket is full again, in Unix seconds",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before the next request can pass",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "QUOTA_EXCEEDED",
+                    "message": "Post limit reached (15 posts in 30 days). It resets at 2026-11-05T09:00:00.000Z.",
+                    "details": {
+                      "quota": "postsPerMonth",
+                      "limit": 15,
+                      "used": 15,
+                      "resetsAt": "2026-11-05T09:00:00.000Z",
+                      "tier": "free",
+                      "upgradeUrl": "https://ampost.io/app/settings/billing"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. The body is `{ error: { code, message, details? } }`.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Id of this request. A valid incoming `X-Request-Id` (8-128 of `A-Z a-z 0-9 . _ : -`) is echoed, otherwise one is generated. Quote it when you contact support.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/platforms": {
       "get": {
         "operationId": "platforms_list",
@@ -822,6 +1043,7 @@
                   "scheduledFor": null,
                   "queuePlatformSetId": null,
                   "source": "api",
+                  "createdBy": "4e8b2d6f-1a3c-4f7e-9d5b-8c2a6e1f3b90",
                   "metadata": {
                     "campaignId": "launch-2026"
                   },
@@ -1905,6 +2127,7 @@
                   "scheduledFor": null,
                   "queuePlatformSetId": null,
                   "source": "api",
+                  "createdBy": "4e8b2d6f-1a3c-4f7e-9d5b-8c2a6e1f3b90",
                   "metadata": {
                     "campaignId": "launch-2026"
                   },
@@ -2294,6 +2517,7 @@
                   "scheduledFor": "2027-01-12T08:00:00.000Z",
                   "queuePlatformSetId": null,
                   "source": "api",
+                  "createdBy": "4e8b2d6f-1a3c-4f7e-9d5b-8c2a6e1f3b90",
                   "metadata": {
                     "campaignId": "launch-2026"
                   },
@@ -2648,6 +2872,7 @@
                   "scheduledFor": "2027-01-12T08:00:00.000Z",
                   "queuePlatformSetId": null,
                   "source": "api",
+                  "createdBy": "4e8b2d6f-1a3c-4f7e-9d5b-8c2a6e1f3b90",
                   "metadata": null,
                   "platformPosts": [
                     {
@@ -3024,6 +3249,7 @@
                   "scheduledFor": null,
                   "queuePlatformSetId": null,
                   "source": "api",
+                  "createdBy": "4e8b2d6f-1a3c-4f7e-9d5b-8c2a6e1f3b90",
                   "metadata": {
                     "campaignId": "launch-2026"
                   },
@@ -3441,6 +3667,7 @@
                   "scheduledFor": null,
                   "queuePlatformSetId": null,
                   "source": "api",
+                  "createdBy": "4e8b2d6f-1a3c-4f7e-9d5b-8c2a6e1f3b90",
                   "metadata": null,
                   "platformPosts": [
                     {
@@ -3839,6 +4066,7 @@
                   "scheduledFor": null,
                   "queuePlatformSetId": null,
                   "source": "api",
+                  "createdBy": "4e8b2d6f-1a3c-4f7e-9d5b-8c2a6e1f3b90",
                   "metadata": null,
                   "platformPosts": [
                     {
@@ -4252,6 +4480,7 @@
                   "scheduledFor": null,
                   "queuePlatformSetId": null,
                   "source": "api",
+                  "createdBy": "4e8b2d6f-1a3c-4f7e-9d5b-8c2a6e1f3b90",
                   "metadata": null,
                   "platformPosts": [
                     {
@@ -17985,6 +18214,10 @@
               }
             ]
           },
+          "createdBy": {
+            "type": "string",
+            "description": "User id of the workspace member who created the post (workspace_get lists the members with their names). It stays the same when someone else edits or publishes it."
+          },
           "metadata": {
             "anyOf": [
               {
@@ -18032,6 +18265,7 @@
           "scheduledFor",
           "queuePlatformSetId",
           "source",
+          "createdBy",
           "metadata",
           "platformPosts",
           "createdAt",
@@ -20355,6 +20589,130 @@
           "summary",
           "warnings",
           "rows"
+        ]
+      },
+      "WorkspaceMember": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "The member's user id; posts' `createdBy` holds it"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "admin",
+              "editor",
+              "viewer"
+            ]
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 timestamp"
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "email",
+          "role",
+          "joinedAt"
+        ]
+      },
+      "Workspace": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "personal": {
+            "type": "boolean",
+            "description": "True for the user's own workspace, false for a team workspace"
+          },
+          "userId": {
+            "type": "string",
+            "description": "Your user id: the member the key or connection acts as"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "admin",
+              "editor",
+              "viewer"
+            ],
+            "description": "Your role in the workspace"
+          },
+          "access": {
+            "type": "object",
+            "properties": {
+              "scopes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "posts:read",
+                    "posts:write",
+                    "accounts:read",
+                    "accounts:write",
+                    "media:write",
+                    "analytics:read",
+                    "webhooks:write"
+                  ]
+                },
+                "description": "What this key or connection may do: its scopes within your role"
+              },
+              "platformSetIds": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The platform sets it may reach; null for every set"
+              }
+            },
+            "required": [
+              "scopes",
+              "platformSetIds"
+            ],
+            "description": "What this call may do here, after the key's and your role's limits"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceMember"
+            },
+            "description": "Everyone in the workspace, Owner first"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "personal",
+          "userId",
+          "role",
+          "access",
+          "members"
         ]
       }
     }
