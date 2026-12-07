@@ -938,8 +938,8 @@ class ConnectRequestCreated(TypedDict):
 
 
 class ConnectRequestError(TypedDict):
-    #: `USER_CANCELLED`: the user cancelled or declined consent. `SUPERSEDED`: a newer connection request for this platform replaced this one; use the newer link. `REQUIRED_PERMISSIONS_MISSING`: the platform did not grant a permission Ampost needs. `ACCOUNT_MISMATCH`: the user signed in to another account. `SOCIAL_ACCOUNT_IN_USE`: on Free, the social account is in another Ampost workspace or left one less than 30 days ago. `error.message` explains each.
-    code: Literal["USER_CANCELLED", "SUPERSEDED", "REQUEST_EXPIRED", "API_KEY_REVOKED", "PLATFORM_SET_NOT_FOUND", "ACCOUNT_LIMIT_REACHED", "PLATFORM_ALREADY_CONNECTED", "ACCOUNT_ALREADY_CONNECTED", "ACCOUNT_MISMATCH", "SOCIAL_ACCOUNT_IN_USE", "OAUTH_DENIED", "REQUIRED_PERMISSIONS_MISSING", "CONNECTION_FAILED"]
+    #: `USER_CANCELLED`: the user cancelled or declined consent. `SUPERSEDED`: a newer connection request for this platform replaced this one; use the newer link. `REQUIRED_PERMISSIONS_MISSING`: the platform did not grant a permission Ampost needs. `PLATFORM_ACCOUNT_MISSING`: the signed-in account has nothing to publish to (a Google account with no YouTube channel, a Facebook login with no Page); create one or pick the right account, then use a new link. `ACCOUNT_MISMATCH`: the user signed in to another account. `SOCIAL_ACCOUNT_IN_USE`: on Free, the social account is in another Ampost workspace or left one less than 30 days ago. `error.message` explains each.
+    code: Literal["USER_CANCELLED", "SUPERSEDED", "REQUEST_EXPIRED", "API_KEY_REVOKED", "PLATFORM_SET_NOT_FOUND", "ACCOUNT_LIMIT_REACHED", "PLATFORM_ALREADY_CONNECTED", "ACCOUNT_ALREADY_CONNECTED", "ACCOUNT_MISMATCH", "SOCIAL_ACCOUNT_IN_USE", "OAUTH_DENIED", "REQUIRED_PERMISSIONS_MISSING", "PLATFORM_ACCOUNT_MISSING", "CONNECTION_FAILED"]
     message: str
 
 
