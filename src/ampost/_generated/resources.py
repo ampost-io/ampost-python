@@ -78,7 +78,7 @@ class Posts:
 
         Create a post for one or more platforms. `targets` lists platform sets, each with its platforms; omit `platformSetId` for your default set. List several sets to reach several accounts of the same platform in one post (each set holds one account per platform); `platformPosts` then has one entry per account. Without `scheduledFor` it is a draft; set `publishNow` to publish it right away, or `scheduledFor` to publish later. `media` items are public URLs with a required `type` (REST also accepts multipart file uploads up to 4 MB per request; for larger files or files on the user's device use media_upload_create). Use `options.<platform>` for per-platform text and settings. `firstComment` is posted as a comment (a reply on X, Threads and Bluesky) on each new post right after it publishes; a failed comment leaves the post published with `platformPosts[].firstComment.status` failed. `thread` adds follow-up posts on X, Bluesky and Threads, each a reply to the one before (results in `platformPosts[].thread`). Call platforms_list (GET /api/platforms) for each platform's limits, placements and options. In approval mode, a drafts-only key or an Editor gets a draft that waits for an approver instead (see posts_submit).
 
-        MCP tool: `posts_create`. Key scope: `posts:write`.
+        MCP tool: `posts_create`. Key scope: `posts:write` or `posts:propose`.
 
         ``POST /api/posts``
         Sends an ``Idempotency-Key``: yours (``idempotency_key=``), or a generated one kept across retries.
@@ -128,7 +128,7 @@ class Posts:
 
         Change a draft or scheduled post. Send only the fields to change; `media` and `targets` replace the whole list (accounts the post keeps keep their results). `options` is merged per platform: each `options.<platform>` you send replaces that platform's options as a whole, `null` removes them, and other platforms keep theirs. Set `scheduledFor` to null to turn a scheduled post back into a draft. To change the text of a published post, use posts_edit_published. Returns the updated post. 404 POST_NOT_FOUND for an id that is not yours; 409 INVALID_STATUS_TRANSITION unless the post is a draft, scheduled or queued. In approval mode, a key or member whose posts need approval changes only drafts, and `scheduledFor` submits the draft for approval at that time (see posts_submit); an approver who sets `scheduledFor` on a waiting post approves it.
 
-        MCP tool: `posts_update`. Key scope: `posts:write`.
+        MCP tool: `posts_update`. Key scope: `posts:write` or `posts:propose`.
 
         ``PATCH /api/posts/{postId}``
         """
@@ -140,7 +140,7 @@ class Posts:
 
         Discard a post that has not been published, including a scheduled one. The post stays readable with status `discarded`, and its media in Ampost storage is deleted. To take a published post down from the platforms, use posts_unpublish. Returns the discarded post. 404 POST_NOT_FOUND for an id that is not yours; 409 INVALID_STATUS_TRANSITION for a post that is posting, published, discarded or deleted. In approval mode, a key or member whose posts need approval discards only drafts (403 APPROVAL_REQUIRED otherwise).
 
-        MCP tool: `posts_delete`. Key scope: `posts:write`.
+        MCP tool: `posts_delete`. Key scope: `posts:write` or `posts:propose`.
 
         ``DELETE /api/posts/{postId}``
         """
@@ -202,7 +202,7 @@ class Posts:
 
         Submit a draft for approval, with `proposedFor`, the time it should publish (null: as soon as it is approved; omitted: the time proposed before, if any). The post stays a draft with `approval.status` `pending`, and the workspace's approvers are emailed. Approving schedules it at `proposedFor`, or publishes it at once when the time has passed. Submit again after a rejection (read `approval.reason`) or a change: it asks again. Works with a drafts-only key (`posts:propose`). 409 INVALID_STATUS_TRANSITION unless the post is a draft. Approval mode is a workspace setting ("Posts need approval", Owner and Admin) being rolled out; where it is not on, these operations answer 404 NOT_FOUND. A waiting post stays a `draft` with `approval.status` `pending` and nothing publishes it by itself; Owners, Admins and Approvers with access to all its accounts approve or reject it. Webhooks: `post.approval_requested`, `post.approved`, `post.rejected`.
 
-        MCP tool: `posts_submit`. Key scope: `posts:write`.
+        MCP tool: `posts_submit`. Key scope: `posts:write` or `posts:propose`.
 
         ``POST /api/posts/{postId}/submit``
         """
@@ -729,7 +729,7 @@ class AsyncPosts:
 
         Create a post for one or more platforms. `targets` lists platform sets, each with its platforms; omit `platformSetId` for your default set. List several sets to reach several accounts of the same platform in one post (each set holds one account per platform); `platformPosts` then has one entry per account. Without `scheduledFor` it is a draft; set `publishNow` to publish it right away, or `scheduledFor` to publish later. `media` items are public URLs with a required `type` (REST also accepts multipart file uploads up to 4 MB per request; for larger files or files on the user's device use media_upload_create). Use `options.<platform>` for per-platform text and settings. `firstComment` is posted as a comment (a reply on X, Threads and Bluesky) on each new post right after it publishes; a failed comment leaves the post published with `platformPosts[].firstComment.status` failed. `thread` adds follow-up posts on X, Bluesky and Threads, each a reply to the one before (results in `platformPosts[].thread`). Call platforms_list (GET /api/platforms) for each platform's limits, placements and options. In approval mode, a drafts-only key or an Editor gets a draft that waits for an approver instead (see posts_submit).
 
-        MCP tool: `posts_create`. Key scope: `posts:write`.
+        MCP tool: `posts_create`. Key scope: `posts:write` or `posts:propose`.
 
         ``POST /api/posts``
         Sends an ``Idempotency-Key``: yours (``idempotency_key=``), or a generated one kept across retries.
@@ -779,7 +779,7 @@ class AsyncPosts:
 
         Change a draft or scheduled post. Send only the fields to change; `media` and `targets` replace the whole list (accounts the post keeps keep their results). `options` is merged per platform: each `options.<platform>` you send replaces that platform's options as a whole, `null` removes them, and other platforms keep theirs. Set `scheduledFor` to null to turn a scheduled post back into a draft. To change the text of a published post, use posts_edit_published. Returns the updated post. 404 POST_NOT_FOUND for an id that is not yours; 409 INVALID_STATUS_TRANSITION unless the post is a draft, scheduled or queued. In approval mode, a key or member whose posts need approval changes only drafts, and `scheduledFor` submits the draft for approval at that time (see posts_submit); an approver who sets `scheduledFor` on a waiting post approves it.
 
-        MCP tool: `posts_update`. Key scope: `posts:write`.
+        MCP tool: `posts_update`. Key scope: `posts:write` or `posts:propose`.
 
         ``PATCH /api/posts/{postId}``
         """
@@ -791,7 +791,7 @@ class AsyncPosts:
 
         Discard a post that has not been published, including a scheduled one. The post stays readable with status `discarded`, and its media in Ampost storage is deleted. To take a published post down from the platforms, use posts_unpublish. Returns the discarded post. 404 POST_NOT_FOUND for an id that is not yours; 409 INVALID_STATUS_TRANSITION for a post that is posting, published, discarded or deleted. In approval mode, a key or member whose posts need approval discards only drafts (403 APPROVAL_REQUIRED otherwise).
 
-        MCP tool: `posts_delete`. Key scope: `posts:write`.
+        MCP tool: `posts_delete`. Key scope: `posts:write` or `posts:propose`.
 
         ``DELETE /api/posts/{postId}``
         """
@@ -853,7 +853,7 @@ class AsyncPosts:
 
         Submit a draft for approval, with `proposedFor`, the time it should publish (null: as soon as it is approved; omitted: the time proposed before, if any). The post stays a draft with `approval.status` `pending`, and the workspace's approvers are emailed. Approving schedules it at `proposedFor`, or publishes it at once when the time has passed. Submit again after a rejection (read `approval.reason`) or a change: it asks again. Works with a drafts-only key (`posts:propose`). 409 INVALID_STATUS_TRANSITION unless the post is a draft. Approval mode is a workspace setting ("Posts need approval", Owner and Admin) being rolled out; where it is not on, these operations answer 404 NOT_FOUND. A waiting post stays a `draft` with `approval.status` `pending` and nothing publishes it by itself; Owners, Admins and Approvers with access to all its accounts approve or reject it. Webhooks: `post.approval_requested`, `post.approved`, `post.rejected`.
 
-        MCP tool: `posts_submit`. Key scope: `posts:write`.
+        MCP tool: `posts_submit`. Key scope: `posts:write` or `posts:propose`.
 
         ``POST /api/posts/{postId}/submit``
         """
