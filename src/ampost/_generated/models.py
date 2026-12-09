@@ -1024,6 +1024,8 @@ class PlatformFirstCommentError(TypedDict):
     retryable: bool
     platformCode: Optional[float]
     platformSubcode: Optional[float]
+    #: Some codes only, e.g. X's QUOTA_EXCEEDED: unitsNeeded, unitsLeft, resetsAt
+    details: NotRequired[Dict[str, Any]]
 
 
 class PlatformFirstComment(TypedDict):
@@ -1060,6 +1062,8 @@ class PlatformThreadItemError(TypedDict):
     retryable: bool
     platformCode: Optional[float]
     platformSubcode: Optional[float]
+    #: Some codes only, e.g. X's QUOTA_EXCEEDED: unitsNeeded, unitsLeft, resetsAt
+    details: NotRequired[Dict[str, Any]]
 
 
 class PlatformThreadItem(TypedDict):
@@ -1084,6 +1088,8 @@ class PlatformPostError(TypedDict):
     retryable: bool
     platformCode: Optional[float]
     platformSubcode: Optional[float]
+    #: Some codes only, e.g. X's QUOTA_EXCEEDED: unitsNeeded, unitsLeft, resetsAt
+    details: NotRequired[Dict[str, Any]]
 
 
 class PlatformPostNotice(TypedDict):
@@ -1092,6 +1098,8 @@ class PlatformPostNotice(TypedDict):
     retryable: bool
     platformCode: Optional[float]
     platformSubcode: Optional[float]
+    #: Some codes only, e.g. X's QUOTA_EXCEEDED: unitsNeeded, unitsLeft, resetsAt
+    details: NotRequired[Dict[str, Any]]
 
 
 class PlatformPost(TypedDict):
@@ -1152,6 +1160,23 @@ class PostApproval(TypedDict):
     decidedAt: Optional[str]
 
 
+class XUnitBreakdown(TypedDict):
+    """Units by cause: post 1 per post without a link (thread items, first comment), link 13 per post with one, media 1 each, altText 1 each"""
+    post: int
+    link: int
+    media: int
+    altText: int
+
+
+class XUnitsQuote(TypedDict):
+    needed: int
+    breakdown: XUnitBreakdown
+    #: Left before this post; null: no limit
+    left: Optional[int]
+    perPeriod: Optional[int]
+    resetsAt: Optional[str]
+
+
 class Post(TypedDict):
     id: str
     #: Post status. `deleted`: every account's post was deleted from its platform (posts_unpublish).
@@ -1184,6 +1209,52 @@ class Post(TypedDict):
     createdAt: str
     #: ISO 8601 timestamp
     updatedAt: str
+
+
+class CreatedPostXUnitsItem(TypedDict):
+    platformSetId: str
+    needed: int
+    breakdown: XUnitBreakdown
+    #: Left before this post; null: no limit
+    left: Optional[int]
+    perPeriod: Optional[int]
+    resetsAt: Optional[str]
+
+
+class CreatedPost(TypedDict):
+    id: str
+    #: Post status. `deleted`: every account's post was deleted from its platform (posts_unpublish).
+    status: Literal["draft", "scheduled", "queued", "posting", "published", "partial", "failed", "discarded", "deleted"]
+    #: The platform sets and platforms the post goes to, as in the request
+    targets: List[PostTarget]
+    #: Every platform the post goes to, once each
+    platforms: List[Literal["instagram", "facebook", "linkedin", "tiktok", "threads", "twitter", "discord", "telegram", "bluesky", "youtube", "pinterest"]]
+    text: str
+    #: Comment posted on each new post right after it publishes
+    firstComment: Optional[str]
+    linkUrl: Optional[str]
+    media: List[Media]
+    mediaFit: MediaFit
+    #: Follow-up posts published after the post, each a reply to the one before. Empty when there is none.
+    thread: List[ThreadItem]
+    options: PostOptions
+    scheduledFor: Optional[str]
+    #: The platform set whose queue slot the post holds (`useQueue`); null once it is rescheduled or was not queued
+    queuePlatformSetId: Optional[str]
+    source: Optional[Literal["api", "mcp", "dashboard", "canary"]]
+    #: User id of the workspace member who created the post (workspace_get lists the members with their names). It stays the same when someone else edits or publishes it.
+    createdBy: str
+    #: Your own object from posts_create, unchanged. Webhook post events carry it too.
+    metadata: Optional[Dict[str, Any]]
+    #: Approval mode: present once the post was submitted for approval (posts_submit, or posts_create by a caller whose posts need approval). Absent otherwise.
+    approval: NotRequired[PostApproval]
+    platformPosts: List[PlatformPost]
+    #: ISO 8601 timestamp
+    createdAt: str
+    #: ISO 8601 timestamp
+    updatedAt: str
+    #: When the post goes to X: each X account's cost in X units and what was left before it
+    xUnits: NotRequired[List[CreatedPostXUnitsItem]]
 
 
 class PostList(TypedDict):
@@ -1225,6 +1296,8 @@ class PostValidationTarget(TypedDict):
     warnings: List[ValidationIssue]
     #: What Ampost would convert for this platform, per media item
     mediaConversion: List[MediaConversionPreview]
+    #: X only: what the post costs in X units and what is left; `X_UNITS_INSUFFICIENT` in `errors` when it does not fit. Null on other platforms
+    xUnits: Optional[XUnitsQuote]
 
 
 class PostValidation(TypedDict):
@@ -1771,6 +1844,16 @@ class WorkspaceAccess(TypedDict):
     platformSetIds: Optional[List[str]]
 
 
+class WorkspaceXUnits(TypedDict):
+    #: X units spent in this 30-day period
+    used: int
+    #: The plan's X units per 30 days (Free 15, Pro 200, Max 660, Scale 1,320)
+    limit: int
+    left: int
+    #: When the period ends; before the first X post, 30 days from now
+    resetsAt: str
+
+
 class Workspace(TypedDict):
     id: str
     name: str
@@ -1784,6 +1867,8 @@ class Workspace(TypedDict):
     access: WorkspaceAccess
     #: Everyone in the workspace, Owner first
     members: List[WorkspaceMember]
+    #: The X allowance of the workspace's plan (the Owner's): a post costs 1 X unit, 13 with a link, plus 1 per image or video and 1 per alt text. Null when the plan has no limit
+    xUnits: Optional[WorkspaceXUnits]
 
 
 class FeedbackSubmitBodyRequest(TypedDict):

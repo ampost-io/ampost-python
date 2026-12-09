@@ -24,7 +24,7 @@ class Workspaces:
         """
         Get the current workspace
 
-        Return the workspace this key or connection acts in: its `id`, `name` and whether it is your `personal` one, your `userId` and `role` there, `access` (the scopes and platform sets this call may use, already narrowed to your role) and its `members` with their user id, name, email and role. Every post, account and platform set you reach belongs to this workspace; a key or connection works in one workspace only, so to act in another, use a key made there. A post's `createdBy` is one of the members' `userId`: use this to say who created a post. Any valid key may call it.
+        Return the workspace this key or connection acts in: its `id`, `name` and whether it is your `personal` one, your `userId` and `role` there, `access` (the scopes and platform sets this call may use, already narrowed to your role) and its `members` with their user id, name, email and role. Every post, account and platform set you reach belongs to this workspace; a key or connection works in one workspace only, so to act in another, use a key made there. A post's `createdBy` is one of the members' `userId`: use this to say who created a post. `xUnits`: the plan's X units this 30-day period (null: no limit); posts_validate gives a post's cost. Any valid key may call it.
 
         MCP tool: `workspace_get`. Key scope: none (any key).
 
@@ -72,7 +72,7 @@ class Posts:
         """
         return self._client._paginate("GET", "/api/posts", query={"status": status, "platform": platform, "platformSetId": platform_set_id, "search": search, "approvalStatus": approval_status, "limit": limit, "offset": offset}, options=options)
 
-    def create(self, body: models.CreatePostRequest, **options: Unpack[IdempotentRequestOptions]) -> models.Post:
+    def create(self, body: models.CreatePostRequest, **options: Unpack[IdempotentRequestOptions]) -> models.CreatedPost:
         """
         Create, schedule or publish a post
 
@@ -675,7 +675,7 @@ class AsyncWorkspaces:
         """
         Get the current workspace
 
-        Return the workspace this key or connection acts in: its `id`, `name` and whether it is your `personal` one, your `userId` and `role` there, `access` (the scopes and platform sets this call may use, already narrowed to your role) and its `members` with their user id, name, email and role. Every post, account and platform set you reach belongs to this workspace; a key or connection works in one workspace only, so to act in another, use a key made there. A post's `createdBy` is one of the members' `userId`: use this to say who created a post. Any valid key may call it.
+        Return the workspace this key or connection acts in: its `id`, `name` and whether it is your `personal` one, your `userId` and `role` there, `access` (the scopes and platform sets this call may use, already narrowed to your role) and its `members` with their user id, name, email and role. Every post, account and platform set you reach belongs to this workspace; a key or connection works in one workspace only, so to act in another, use a key made there. A post's `createdBy` is one of the members' `userId`: use this to say who created a post. `xUnits`: the plan's X units this 30-day period (null: no limit); posts_validate gives a post's cost. Any valid key may call it.
 
         MCP tool: `workspace_get`. Key scope: none (any key).
 
@@ -723,7 +723,7 @@ class AsyncPosts:
         """
         return self._client._paginate("GET", "/api/posts", query={"status": status, "platform": platform, "platformSetId": platform_set_id, "search": search, "approvalStatus": approval_status, "limit": limit, "offset": offset}, options=options)
 
-    async def create(self, body: models.CreatePostRequest, **options: Unpack[IdempotentRequestOptions]) -> models.Post:
+    async def create(self, body: models.CreatePostRequest, **options: Unpack[IdempotentRequestOptions]) -> models.CreatedPost:
         """
         Create, schedule or publish a post
 

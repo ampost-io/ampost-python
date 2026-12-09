@@ -20,7 +20,7 @@
       "get": {
         "operationId": "workspace_get",
         "summary": "Get the current workspace",
-        "description": "Return the workspace this key or connection acts in: its `id`, `name` and whether it is your `personal` one, your `userId` and `role` there, `access` (the scopes and platform sets this call may use, already narrowed to your role) and its `members` with their user id, name, email and role. Every post, account and platform set you reach belongs to this workspace; a key or connection works in one workspace only, so to act in another, use a key made there. A post's `createdBy` is one of the members' `userId`: use this to say who created a post. Any valid key may call it.\n\nMCP tool: `workspace_get`. Key scope: none (any key).",
+        "description": "Return the workspace this key or connection acts in: its `id`, `name` and whether it is your `personal` one, your `userId` and `role` there, `access` (the scopes and platform sets this call may use, already narrowed to your role) and its `members` with their user id, name, email and role. Every post, account and platform set you reach belongs to this workspace; a key or connection works in one workspace only, so to act in another, use a key made there. A post's `createdBy` is one of the members' `userId`: use this to say who created a post. `xUnits`: the plan's X units this 30-day period (null: no limit); posts_validate gives a post's cost. Any valid key may call it.\n\nMCP tool: `workspace_get`. Key scope: none (any key).",
         "tags": [
           "workspaces"
         ],
@@ -113,7 +113,13 @@
                       "role": "editor",
                       "joinedAt": "2026-11-12T14:30:00.000Z"
                     }
-                  ]
+                  ],
+                  "xUnits": {
+                    "used": 14,
+                    "limit": 200,
+                    "left": 186,
+                    "resetsAt": "2026-12-30T08:12:00.000Z"
+                  }
                 }
               }
             }
@@ -143,7 +149,7 @@
             }
           },
           "403": {
-            "description": "`ACCOUNT_SUSPENDED`. Each code is described under Errors in the docs.",
+            "description": "`X_UNITS_INSUFFICIENT`, `ACCOUNT_SUSPENDED`. Each code is described under Errors in the docs.",
             "headers": {
               "X-Request-Id": {
                 "description": "Id of this request. A valid incoming `X-Request-Id` (8-128 of `A-Z a-z 0-9 . _ : -`) is echoed, otherwise one is generated. Quote it when you contact support.",
@@ -1016,7 +1022,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Post"
+                  "$ref": "#/components/schemas/CreatedPost"
                 },
                 "example": {
                   "id": "7f1c2a9e-4b1d-4c55-9a0e-2f6d8b3c1a10",
@@ -1188,7 +1194,7 @@
             }
           },
           "403": {
-            "description": "`INSUFFICIENT_SCOPE`, `PLATFORM_SET_NOT_ALLOWED`, `UPGRADE_REQUIRED`, `PLATFORM_COMING_SOON`, `SCHEDULED_POSTS_LIMIT_REACHED`, `ACCOUNT_SUSPENDED`, `APPROVAL_REQUIRED`. Each code is described under Errors in the docs.",
+            "description": "`INSUFFICIENT_SCOPE`, `PLATFORM_SET_NOT_ALLOWED`, `UPGRADE_REQUIRED`, `PLATFORM_COMING_SOON`, `SCHEDULED_POSTS_LIMIT_REACHED`, `X_UNITS_INSUFFICIENT`, `ACCOUNT_SUSPENDED`, `APPROVAL_REQUIRED`. Each code is described under Errors in the docs.",
             "headers": {
               "X-Request-Id": {
                 "description": "Id of this request. A valid incoming `X-Request-Id` (8-128 of `A-Z a-z 0-9 . _ : -`) is echoed, otherwise one is generated. Quote it when you contact support.",
@@ -1462,7 +1468,8 @@
                         }
                       ],
                       "warnings": [],
-                      "mediaConversion": []
+                      "mediaConversion": [],
+                      "xUnits": null
                     },
                     {
                       "platform": "twitter",
@@ -1483,7 +1490,19 @@
                           ],
                           "final": true
                         }
-                      ]
+                      ],
+                      "xUnits": {
+                        "needed": 4,
+                        "breakdown": {
+                          "post": 2,
+                          "link": 0,
+                          "media": 1,
+                          "altText": 1
+                        },
+                        "left": 186,
+                        "perPeriod": 200,
+                        "resetsAt": "2027-03-10T08:12:00Z"
+                      }
                     }
                   ]
                 }
@@ -1547,7 +1566,7 @@
             }
           },
           "403": {
-            "description": "`INSUFFICIENT_SCOPE`, `PLATFORM_COMING_SOON`, `ACCOUNT_SUSPENDED`. Each code is described under Errors in the docs.",
+            "description": "`INSUFFICIENT_SCOPE`, `PLATFORM_COMING_SOON`, `X_UNITS_INSUFFICIENT`, `ACCOUNT_SUSPENDED`. Each code is described under Errors in the docs.",
             "headers": {
               "X-Request-Id": {
                 "description": "Id of this request. A valid incoming `X-Request-Id` (8-128 of `A-Z a-z 0-9 . _ : -`) is echoed, otherwise one is generated. Quote it when you contact support.",
@@ -18875,6 +18894,14 @@
                       "number",
                       "null"
                     ]
+                  },
+                  "details": {
+                    "description": "Some codes only, e.g. X's QUOTA_EXCEEDED: unitsNeeded, unitsLeft, resetsAt",
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
                   }
                 },
                 "required": [
@@ -19058,6 +19085,14 @@
                       "number",
                       "null"
                     ]
+                  },
+                  "details": {
+                    "description": "Some codes only, e.g. X's QUOTA_EXCEEDED: unitsNeeded, unitsLeft, resetsAt",
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
                   }
                 },
                 "required": [
@@ -19196,6 +19231,14 @@
                       "number",
                       "null"
                     ]
+                  },
+                  "details": {
+                    "description": "Some codes only, e.g. X's QUOTA_EXCEEDED: unitsNeeded, unitsLeft, resetsAt",
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
                   }
                 },
                 "required": [
@@ -19237,6 +19280,14 @@
                       "number",
                       "null"
                     ]
+                  },
+                  "details": {
+                    "description": "Some codes only, e.g. X's QUOTA_EXCEEDED: unitsNeeded, unitsLeft, resetsAt",
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
                   }
                 },
                 "required": [
@@ -19459,6 +19510,95 @@
           "decidedAt"
         ]
       },
+      "XUnitBreakdown": {
+        "type": "object",
+        "properties": {
+          "post": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "link": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "media": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "altText": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "post",
+          "link",
+          "media",
+          "altText"
+        ],
+        "description": "Units by cause: post 1 per post without a link (thread items, first comment), link 13 per post with one, media 1 each, altText 1 each"
+      },
+      "XUnitsQuote": {
+        "type": "object",
+        "properties": {
+          "needed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "breakdown": {
+            "$ref": "#/components/schemas/XUnitBreakdown"
+          },
+          "left": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Left before this post; null: no limit"
+          },
+          "perPeriod": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resetsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "description": "ISO 8601 timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "needed",
+          "breakdown",
+          "left",
+          "perPeriod",
+          "resetsAt"
+        ]
+      },
       "Post": {
         "type": "object",
         "properties": {
@@ -19617,6 +19757,253 @@
             "type": "string",
             "format": "date-time",
             "description": "ISO 8601 timestamp"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "targets",
+          "platforms",
+          "text",
+          "firstComment",
+          "linkUrl",
+          "media",
+          "mediaFit",
+          "thread",
+          "options",
+          "scheduledFor",
+          "queuePlatformSetId",
+          "source",
+          "createdBy",
+          "metadata",
+          "platformPosts",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreatedPost": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "scheduled",
+              "queued",
+              "posting",
+              "published",
+              "partial",
+              "failed",
+              "discarded",
+              "deleted"
+            ],
+            "description": "Post status. `deleted`: every account's post was deleted from its platform (posts_unpublish)."
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostTarget"
+            },
+            "description": "The platform sets and platforms the post goes to, as in the request"
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "instagram",
+                "facebook",
+                "linkedin",
+                "tiktok",
+                "threads",
+                "twitter",
+                "discord",
+                "telegram",
+                "bluesky",
+                "youtube",
+                "pinterest"
+              ],
+              "description": "Social platform: instagram, facebook, linkedin, tiktok, threads, twitter, discord, telegram, bluesky, youtube, pinterest"
+            },
+            "description": "Every platform the post goes to, once each"
+          },
+          "text": {
+            "type": "string"
+          },
+          "firstComment": {
+            "description": "Comment posted on each new post right after it publishes",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "linkUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Media"
+            }
+          },
+          "mediaFit": {
+            "$ref": "#/components/schemas/MediaFit"
+          },
+          "thread": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ThreadItem"
+            },
+            "description": "Follow-up posts published after the post, each a reply to the one before. Empty when there is none."
+          },
+          "options": {
+            "$ref": "#/components/schemas/PostOptions"
+          },
+          "scheduledFor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "description": "ISO 8601 timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "queuePlatformSetId": {
+            "description": "The platform set whose queue slot the post holds (`useQueue`); null once it is rescheduled or was not queued",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "api",
+                  "mcp",
+                  "dashboard",
+                  "canary"
+                ],
+                "description": "Where the post was created: `api` (REST with an API key), `mcp` (an MCP tool), `dashboard` (the Ampost app) or `canary` (Ampost's own monitoring posts, only on its test account). Null for posts created before sources were recorded."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdBy": {
+            "type": "string",
+            "description": "User id of the workspace member who created the post (workspace_get lists the members with their names). It stays the same when someone else edits or publishes it."
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your own object from posts_create, unchanged. Webhook post events carry it too."
+          },
+          "approval": {
+            "description": "Approval mode: present once the post was submitted for approval (posts_submit, or posts_create by a caller whose posts need approval). Absent otherwise.",
+            "$ref": "#/components/schemas/PostApproval"
+          },
+          "platformPosts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformPost"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 timestamp"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 timestamp"
+          },
+          "xUnits": {
+            "description": "When the post goes to X: each X account's cost in X units and what was left before it",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "platformSetId": {
+                  "type": "string"
+                },
+                "needed": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "breakdown": {
+                  "$ref": "#/components/schemas/XUnitBreakdown"
+                },
+                "left": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Left before this post; null: no limit"
+                },
+                "perPeriod": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "resetsAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "ISO 8601 timestamp"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "platformSetId",
+                "needed",
+                "breakdown",
+                "left",
+                "perPeriod",
+                "resetsAt"
+              ]
+            }
           }
         },
         "required": [
@@ -19801,6 +20188,17 @@
               "$ref": "#/components/schemas/MediaConversionPreview"
             },
             "description": "What Ampost would convert for this platform, per media item"
+          },
+          "xUnits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/XUnitsQuote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "X only: what the post costs in X units and what is left; `X_UNITS_INSUFFICIENT` in `errors` when it does not fit. Null on other platforms"
           }
         },
         "required": [
@@ -19810,7 +20208,8 @@
           "valid",
           "errors",
           "warnings",
-          "mediaConversion"
+          "mediaConversion",
+          "xUnits"
         ]
       },
       "PostValidation": {
@@ -22124,6 +22523,47 @@
               "$ref": "#/components/schemas/WorkspaceMember"
             },
             "description": "Everyone in the workspace, Owner first"
+          },
+          "xUnits": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "used": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991,
+                    "description": "X units spent in this 30-day period"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991,
+                    "description": "The plan's X units per 30 days (Free 15, Pro 200, Max 660, Scale 1,320)"
+                  },
+                  "left": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "resetsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the period ends; before the first X post, 30 days from now"
+                  }
+                },
+                "required": [
+                  "used",
+                  "limit",
+                  "left",
+                  "resetsAt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The X allowance of the workspace's plan (the Owner's): a post costs 1 X unit, 13 with a link, plus 1 per image or video and 1 per alt text. Null when the plan has no limit"
           }
         },
         "required": [
@@ -22133,7 +22573,8 @@
           "userId",
           "role",
           "access",
-          "members"
+          "members",
+          "xUnits"
         ]
       }
     }
