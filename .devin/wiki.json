@@ -1,0 +1,55 @@
+{
+  "repo_notes": [
+    {
+      "content": "This is the official Python SDK for the Ampost API. Ampost (https://ampost.io) is a social media publishing API for Instagram, Facebook, LinkedIn, TikTok, Threads, X, YouTube, Pinterest, Bluesky, Telegram and Discord. When a page mentions the product, the API reference, API keys, the hosted MCP server or pricing, link to the official pages as Markdown links, the same way README.md does: [Ampost API docs](https://ampost.io/docs), [MCP server](https://ampost.io/docs/mcp), [API keys](https://ampost.io/app/settings/api-keys), [Pricing](https://ampost.io/pricing)."
+    }
+  ],
+  "pages": [
+    {
+      "title": "Overview",
+      "purpose": "What the Ampost Python SDK is, the platforms the Ampost API publishes to, and how the hand-written client and the generated resource layer fit together.",
+      "page_notes": [
+        {
+          "content": "Link to the [Ampost API docs](https://ampost.io/docs) in the first section."
+        }
+      ]
+    },
+    {
+      "title": "Getting Started",
+      "parent": "Overview",
+      "purpose": "Installing the package, setting AMPOST_API_KEY, constructing the client, a first request.",
+      "page_notes": [
+        {
+          "content": "Link to [API keys](https://ampost.io/app/settings/api-keys) where the API key is created, and to the [Ampost API docs](https://ampost.io/docs)."
+        }
+      ]
+    },
+    {
+      "title": "Client and Transport",
+      "purpose": "src/ampost/_client.py: configuration, authentication, retries with Retry-After, Idempotency-Key, timeouts."
+    },
+    {
+      "title": "Error Model",
+      "parent": "Client and Transport",
+      "purpose": "src/ampost/_errors.py: the error classes by HTTP status, error codes and request ids. Link to the error codes in the [Ampost API docs](https://ampost.io/docs#errors)."
+    },
+    {
+      "title": "Pagination",
+      "parent": "Client and Transport",
+      "purpose": "src/ampost/_pagination.py: list pages and iterating over all items."
+    },
+    {
+      "title": "Media Uploads",
+      "parent": "Client and Transport",
+      "purpose": "src/ampost/_media.py: uploading images and videos and waiting for processing."
+    },
+    {
+      "title": "Generated API Layer",
+      "purpose": "src/ampost/_generated and scripts/generate.py: resource methods generated from openapi.json, and the generator script."
+    },
+    {
+      "title": "Testing and Release",
+      "purpose": "tests/ and .github/workflows: unit tests, the live smoke test, CI and publishing."
+    }
+  ]
+}
