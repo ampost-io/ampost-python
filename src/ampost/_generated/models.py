@@ -1118,7 +1118,7 @@ class PlatformPost(TypedDict):
     text: Optional[str]
     #: The last failure. On a `pending` account with `nextAttemptAt`, the failure Ampost retries automatically. Always null on a `published` account (see `notice`).
     error: Optional[PlatformPostError]
-    #: On a `published` account: why the last posts_unpublish or posts_edit_published left it as it was, e.g. `UNPUBLISH_NOT_SUPPORTED` or `EDIT_NOT_SUPPORTED` where the platform has no API for it, or the platform's own refusal. The post is still live; nothing failed. Null otherwise.
+    #: On a `published` account: why the last posts_unpublish or posts_edit_published left it as it was, e.g. `UNPUBLISH_NOT_SUPPORTED` or `EDIT_NOT_SUPPORTED` where the platform has no API for it, or the platform's own refusal. The post is still live; nothing failed. On a `pending` account: the publish limit holding it and when it publishes. Null otherwise.
     notice: Optional[PlatformPostNotice]
     #: Notes that did not fail the post, e.g. alt text this platform does not take (left out), or YouTube made an upload private that was not asked to be, or refused the playlist or thumbnail. Empty when there are none.
     warnings: List[str]
