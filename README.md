@@ -1,8 +1,8 @@
 # Ampost Python SDK
 
 The official Python client for the [Ampost API](https://ampost.io/docs?ref=github): publish, schedule
-and track posts on Instagram, Facebook, Threads, X, YouTube, Pinterest, Bluesky, Telegram and Discord
-with one call.
+and track posts on Instagram, Facebook, Threads, TikTok, X, YouTube, Pinterest, Bluesky, Telegram and
+Discord with one call.
 
 - Typed requests and responses (`TypedDict`s) for every endpoint, generated from the [OpenAPI document](https://api.ampost.io/openapi.json)
 - Sync and async clients on [httpx](https://www.python-httpx.org)
