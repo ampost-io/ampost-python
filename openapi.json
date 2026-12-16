@@ -868,7 +868,7 @@
       "post": {
         "operationId": "posts_create",
         "summary": "Create, schedule or publish a post",
-        "description": "Create a post for one or more platforms. `targets` lists platform sets, each with its platforms; omit `platformSetId` for your default set. List several sets to reach several accounts of the same platform in one post (each set holds one account per platform); `platformPosts` then has one entry per account. Without `scheduledFor` it is a draft; set `publishNow` to publish it right away, or `scheduledFor` to publish later. `media` items are public URLs with a required `type` (REST also accepts multipart file uploads up to 4 MB per request; for larger files or files on the user's device use media_upload_create). Use `options.<platform>` for per-platform text and settings. `firstComment` is posted as a comment (a reply on X, Threads and Bluesky) on each new post right after it publishes; a failed comment leaves the post published with `platformPosts[].firstComment.status` failed. `thread` adds follow-up posts on X, Bluesky and Threads, each a reply to the one before (results in `platformPosts[].thread`). Call platforms_list (GET /api/platforms) for each platform's limits, placements and options. In approval mode, a drafts-only key or an Editor gets a draft that waits for an approver instead (see posts_submit).\n\nMCP tool: `posts_create`. Key scope: `posts:write` or `posts:propose`.",
+        "description": "Create a post for one or more platforms. `targets` lists platform sets, each with its platforms; omit `platformSetId` for your default set. List several sets to reach several accounts of the same platform in one post (each set holds one account per platform); `platformPosts` then has one entry per account. Without `scheduledFor` it is a draft; set `publishNow` to publish it right away, or `scheduledFor` to publish later. `media` items are public URLs with a required `type` (REST also accepts multipart file uploads up to 4 MB per request; for larger files use media_upload_direct when you have the file, media_upload_create when it is on the user's device). Use `options.<platform>` for per-platform text and settings. `firstComment` is posted as a comment (a reply on X, Threads and Bluesky) on each new post right after it publishes; a failed comment leaves the post published with `platformPosts[].firstComment.status` failed. `thread` adds follow-up posts on X, Bluesky and Threads, each a reply to the one before (results in `platformPosts[].thread`). Call platforms_list (GET /api/platforms) for each platform's limits, placements and options. In approval mode, a drafts-only key or an Editor gets a draft that waits for an approver instead (see posts_submit).\n\nMCP tool: `posts_create`. Key scope: `posts:write` or `posts:propose`.",
         "tags": [
           "posts"
         ],
@@ -889,11 +889,11 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
+            "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
             "schema": {
               "type": "string",
               "pattern": "^[\\x21-\\x7e]{1,255}$",
-              "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action."
+              "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action."
             }
           }
         ],
@@ -1689,11 +1689,11 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
+            "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
             "schema": {
               "type": "string",
               "pattern": "^[\\x21-\\x7e]{1,255}$",
-              "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action."
+              "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action."
             }
           }
         ],
@@ -3184,11 +3184,11 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
+            "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
             "schema": {
               "type": "string",
               "pattern": "^[\\x21-\\x7e]{1,255}$",
-              "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action."
+              "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action."
             }
           }
         ],
@@ -4403,11 +4403,11 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
+            "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
             "schema": {
               "type": "string",
               "pattern": "^[\\x21-\\x7e]{1,255}$",
-              "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action."
+              "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action."
             }
           }
         ],
@@ -5222,11 +5222,11 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
+            "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
             "schema": {
               "type": "string",
               "pattern": "^[\\x21-\\x7e]{1,255}$",
-              "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action."
+              "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action."
             }
           }
         ],
@@ -6003,11 +6003,281 @@
         }
       }
     },
+    "/api/media/uploads/direct": {
+      "post": {
+        "operationId": "media_upload_direct",
+        "summary": "Upload a file you have",
+        "description": "For a file you (the agent or app) have: you upload it, the user does nothing; never ask them to open a page for it. Returns `uploadUrl` + `method` + `headers`: PUT the file there with `x-content-type` set to its MIME type, within 60 minutes. Then poll media_upload_status; once completed, its `files` are `media[]` items for posts_create. For files on the user's device use media_upload_create. Unused files are deleted 24 hours after the upload was created. At most 20 upload links accept files at once (`RATE_LIMITED` with `Retry-After` past that), and each of them holds 200 MB of the plan's media storage while it accepts files (`QUOTA_EXCEEDED` with `details.quota` `storedMediaBytes` when that does not fit).\n\nMCP tool: `media_upload_direct`. Key scope: `media:write`.",
+        "tags": [
+          "media"
+        ],
+        "security": [
+          {
+            "apiKey": [
+              "media:write"
+            ]
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMediaUploadRequest"
+              },
+              "example": {
+                "fileName": "launch.mp4"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Upload a file you have",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Id of this request. A valid incoming `X-Request-Id` (8-128 of `A-Z a-z 0-9 . _ : -`) is echoed, otherwise one is generated. Quote it when you contact support.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Size of the operation's token bucket: requests allowed at once, refilled at this many per window",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests allowed right now (tokens left in the bucket)",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "description": "When the bucket is full again, in Unix seconds",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Quota-Limit": {
+                "description": "The plan's API requests per 30 days (`apiRequestsPerMonth`); not sent when no limit applies",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Quota-Remaining": {
+                "description": "API requests left in the 30-day period after this one; at 0 the next call gets 429 `QUOTA_EXCEEDED`",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Quota-Reset": {
+                "description": "When the 30-day period resets, in Unix seconds",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaUploadDirect"
+                },
+                "example": {
+                  "id": "3c7e9a1b-5d2f-4e8a-9b6c-1f3d5a7e9c20",
+                  "status": "pending",
+                  "uploadUrl": "https://vercel.com/api/blob/?pathname=uploads%2F3c7e9a1b-5d2f-4e8a-9b6c-1f3d5a7e9c20%2Flaunch.mp4",
+                  "method": "PUT",
+                  "headers": {
+                    "authorization": "Bearer vercel_blob_client_...",
+                    "x-api-version": "12",
+                    "x-vercel-blob-access": "public",
+                    "x-add-random-suffix": "0"
+                  },
+                  "limits": {
+                    "maxFiles": 35,
+                    "maxSizeBytes": 209715200,
+                    "mimeTypes": [
+                      "image/jpeg",
+                      "image/png",
+                      "image/webp",
+                      "video/mp4",
+                      "video/quicktime",
+                      "video/webm"
+                    ]
+                  },
+                  "createdAt": "2026-10-06T12:00:00.000Z",
+                  "expiresAt": "2026-10-06T13:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_REQUEST`, `VALIDATION_FAILED`. Each code is described under Errors in the docs.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Id of this request. A valid incoming `X-Request-Id` (8-128 of `A-Z a-z 0-9 . _ : -`) is echoed, otherwise one is generated. Quote it when you contact support.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_FAILED",
+                    "message": "media[0].type: Invalid option: expected one of \"image\"|\"video\"",
+                    "details": {
+                      "issues": [
+                        {
+                          "path": "media[0].type",
+                          "message": "Invalid option: expected one of \"image\"|\"video\""
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`UNAUTHORIZED`. Each code is described under Errors in the docs.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Id of this request. A valid incoming `X-Request-Id` (8-128 of `A-Z a-z 0-9 . _ : -`) is echoed, otherwise one is generated. Quote it when you contact support.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "message": "Send a valid API key as Authorization: Bearer <API key>. Create one at https://ampost.io/app/settings/api-keys; docs: https://ampost.io/docs/authentication"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`INSUFFICIENT_SCOPE`, `ACCOUNT_SUSPENDED`. Each code is described under Errors in the docs.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Id of this request. A valid incoming `X-Request-Id` (8-128 of `A-Z a-z 0-9 . _ : -`) is echoed, otherwise one is generated. Quote it when you contact support.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "INSUFFICIENT_SCOPE",
+                    "message": "This API key or connected app does not have the posts:write scope that posts_create needs. Create a key with it at https://ampost.io/app/settings/api-keys, or connect the app again and allow posts:write.",
+                    "details": {
+                      "requiredScope": "posts:write"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED` (the operation's bucket is empty) or `QUOTA_EXCEEDED` (the plan's 30-day API requests or post quota is used up). `details.retryAfterSeconds` matches `Retry-After`.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Id of this request. A valid incoming `X-Request-Id` (8-128 of `A-Z a-z 0-9 . _ : -`) is echoed, otherwise one is generated. Quote it when you contact support.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-RateLimit-Limit": {
+                "description": "Size of the operation's token bucket: requests allowed at once, refilled at this many per window",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "Requests allowed right now (tokens left in the bucket)",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-RateLimit-Reset": {
+                "description": "When the bucket is full again, in Unix seconds",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before the next request can pass",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "QUOTA_EXCEEDED",
+                    "message": "Post limit reached (15 posts in 30 days). It resets at 2026-11-05T09:00:00.000Z.",
+                    "details": {
+                      "quota": "postsPerMonth",
+                      "limit": 15,
+                      "used": 15,
+                      "resetsAt": "2026-11-05T09:00:00.000Z",
+                      "tier": "free",
+                      "upgradeUrl": "https://ampost.io/app/settings/billing"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error. The body is `{ error: { code, message, details?, report? } }`. When `error.report` is present, the error is on Ampost's side or the platform's, not the caller's: offer the user to report it with that tool (`feedback_submit`, or `POST /api/feedback`), including the request and its `X-Request-Id`.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Id of this request. A valid incoming `X-Request-Id` (8-128 of `A-Z a-z 0-9 . _ : -`) is echoed, otherwise one is generated. Quote it when you contact support.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/media/uploads": {
       "post": {
         "operationId": "media_upload_create",
         "summary": "Start a media upload",
-        "description": "Get a way to upload a local file for a post. Media in posts_create must be a public URL; use this when the user has the file on their device or you have the file itself. Returns `uploadPageUrl`, an Ampost page where the user uploads files in a browser (in MCP, a client that supports URL elicitation asks the user to open it itself and leaves `uploadPageUrl` out), and `uploadUrl` + `method` + `headers` to PUT one file directly. Both stop accepting files after 60 minutes. Then poll media_upload_status; when it is completed, its `files` are `media[]` items for posts_create. Files that no post uses are deleted 24 hours after the upload was created (by the hourly cleanup). At most 20 upload links accept files at once (`RATE_LIMITED` with `Retry-After` past that), and each of them holds 200 MB of the plan's media storage while it accepts files (`QUOTA_EXCEEDED` with `details.quota` `storedMediaBytes` when that does not fit).\n\nMCP tool: `media_upload_create`. Key scope: `media:write`.",
+        "description": "For files on the user's device: they upload them on an Ampost page (media in posts_create must be public URLs). If you have the file, use media_upload_direct instead. Returns `uploadPageUrl`, an Ampost page where the user uploads files in a browser (in MCP, a client that supports URL elicitation asks the user to open it itself and leaves `uploadPageUrl` out), and `uploadUrl` + `method` + `headers` to PUT one file directly. Both stop accepting files after 60 minutes. Then poll media_upload_status; when it is completed, its `files` are `media[]` items for posts_create. Files that no post uses are deleted 24 hours after the upload was created. At most 20 upload links accept files at once (`RATE_LIMITED` with `Retry-After` past that), and each of them holds 200 MB of the plan's media storage while it accepts files (`QUOTA_EXCEEDED` with `details.quota` `storedMediaBytes` when that does not fit).\n\nMCP tool: `media_upload_create`. Key scope: `media:write`.",
         "tags": [
           "media"
         ],
@@ -6278,7 +6548,7 @@
       "get": {
         "operationId": "media_upload_status",
         "summary": "Get a media upload",
-        "description": "Read a media upload: `pending` until files arrive, `completed` with `files`, `failed` with `error` (the direct upload's content was not the type it was sent as), or `expired`. Poll every 3-5 seconds after media_upload_create. Each item in `files` is a `media[]` item (`url`, `type`, `mimeType`, `sizeBytes`, `width`, `height`, `durationSeconds`): pass them to posts_create unchanged.\n\nMCP tool: `media_upload_status`. Key scope: `media:write`.",
+        "description": "Read a media upload: `pending` until files arrive, `completed` with `files`, `failed` with `error` (the direct upload's content was not the type it was sent as), or `expired`. Poll every 3-5 seconds after media_upload_direct or media_upload_create. Each item in `files` is a `media[]` item (`url`, `type`, `mimeType`, `sizeBytes`, `width`, `height`, `durationSeconds`): pass them to posts_create unchanged.\n\nMCP tool: `media_upload_status`. Key scope: `media:write`.",
         "tags": [
           "media"
         ],
@@ -6294,12 +6564,12 @@
             "name": "uploadId",
             "in": "path",
             "required": true,
-            "description": "Media upload id (UUID): `id` from media_upload_create",
+            "description": "Media upload id (UUID): `id` from media_upload_direct or media_upload_create",
             "schema": {
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Media upload id (UUID): `id` from media_upload_create"
+              "description": "Media upload id (UUID): `id` from media_upload_direct or media_upload_create"
             }
           }
         ],
@@ -8435,11 +8705,11 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
+            "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
             "schema": {
               "type": "string",
               "pattern": "^[\\x21-\\x7e]{1,255}$",
-              "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action."
+              "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action."
             }
           }
         ],
@@ -9298,11 +9568,11 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
+            "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
             "schema": {
               "type": "string",
               "pattern": "^[\\x21-\\x7e]{1,255}$",
-              "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action."
+              "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action."
             }
           }
         ],
@@ -12743,11 +13013,11 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
+            "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
             "schema": {
               "type": "string",
               "pattern": "^[\\x21-\\x7e]{1,255}$",
-              "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action."
+              "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action."
             }
           }
         ],
@@ -15099,11 +15369,11 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": false,
-            "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
+            "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action. The same key with another request is 409 `IDEMPOTENCY_KEY_REUSED`; while the first request still runs, 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS`. Only successful responses are kept (24 hours); after an error the same key can be retried.",
             "schema": {
               "type": "string",
               "pattern": "^[\\x21-\\x7e]{1,255}$",
-              "description": "Idempotency key (1-255 visible ASCII characters, for example a UUID). A retry with the same key and arguments within 24 hours returns the first result instead of running again. Send a new key for each new action."
+              "description": "Idempotency key (1-255 visible ASCII characters, e.g. a UUID): a retry with the same key and arguments within 24 hours returns the first result. Use a new key per action."
             }
           }
         ],
@@ -15727,7 +15997,7 @@
             ]
           },
           "altText": {
-            "description": "Alt text (image description) for accessibility. Sent to the platforms that take it, up to each one's `altText.maxLength` in GET /api/platforms; elsewhere it is left out with a warning on the platform post.",
+            "description": "Alt text (image description). Sent where the platform takes it, up to its `altText.maxLength` (GET /api/platforms); elsewhere left out with a warning on the platform post.",
             "anyOf": [
               {
                 "type": "string",
@@ -15924,14 +16194,14 @@
             "properties": {
               "text": {
                 "type": "string",
-                "description": "Text for this platform instead of the post's `text`."
+                "description": "Overrides the post's `text`."
               },
               "firstComment": {
                 "type": "string",
-                "description": "First comment for this platform instead of the post's `firstComment`; `\"\"` posts none here."
+                "description": "Overrides the post's `firstComment`; `\"\"` for none."
               },
               "placement": {
-                "description": "Where the post appears. Allowed values depend on the media; see `placements` in GET /api/platforms. When omitted: one image is `feed`, 2+ images are `carousel`, one video is `reel`. A `story` disappears after 24 hours.",
+                "description": "Where the post appears; allowed values per media in `placements` (GET /api/platforms). Default: one image is `feed`, 2+ images are `carousel`, one video is `reel`. A `story` disappears after 24 hours.",
                 "type": "string",
                 "enum": [
                   "feed",
@@ -16010,14 +16280,14 @@
             "properties": {
               "text": {
                 "type": "string",
-                "description": "Text for this platform instead of the post's `text`."
+                "description": "Overrides the post's `text`."
               },
               "firstComment": {
                 "type": "string",
-                "description": "First comment for this platform instead of the post's `firstComment`; `\"\"` posts none here."
+                "description": "Overrides the post's `firstComment`; `\"\"` for none."
               },
               "placement": {
-                "description": "Where the post appears. Allowed values depend on the media; see `placements` in GET /api/platforms. When omitted: `feed`. A `story` disappears after 24 hours.",
+                "description": "Where the post appears; allowed values per media in `placements` (GET /api/platforms). Default: `feed`. A `story` disappears after 24 hours.",
                 "type": "string",
                 "enum": [
                   "feed",
@@ -16034,11 +16304,11 @@
             "properties": {
               "text": {
                 "type": "string",
-                "description": "Text for this platform instead of the post's `text`."
+                "description": "Overrides the post's `text`."
               },
               "firstComment": {
                 "type": "string",
-                "description": "First comment for this platform instead of the post's `firstComment`; `\"\"` posts none here."
+                "description": "Overrides the post's `firstComment`; `\"\"` for none."
               },
               "visibility": {
                 "description": "Who can see the post. Default PUBLIC.",
@@ -16073,7 +16343,7 @@
             "properties": {
               "text": {
                 "type": "string",
-                "description": "Text for this platform instead of the post's `text`."
+                "description": "Overrides the post's `text`."
               },
               "privacyLevel": {
                 "description": "Required unless `inboxDraft`; no default, the user picks it from the account's `platformMetadata.privacyLevelOptions`.",
@@ -16130,7 +16400,7 @@
                 "type": "boolean"
               },
               "inboxDraft": {
-                "description": "Send to the creator's TikTok inbox as a draft instead; they post it in the TikTok app. The account is `published` once it is in the inbox (with a warning); no privacy or consent needed. A video draft has no caption.",
+                "description": "Send to the creator's TikTok inbox as a draft; they post it in the TikTok app. The account is `published` once it is there (with a warning); no privacy or consent needed. Video drafts have no caption.",
                 "type": "boolean"
               }
             },
@@ -16142,11 +16412,11 @@
             "properties": {
               "text": {
                 "type": "string",
-                "description": "Text for this platform instead of the post's `text`."
+                "description": "Overrides the post's `text`."
               },
               "firstComment": {
                 "type": "string",
-                "description": "First comment for this platform instead of the post's `firstComment`; `\"\"` posts none here."
+                "description": "Overrides the post's `firstComment`; `\"\"` for none."
               },
               "thread": {
                 "maxItems": 25,
@@ -16165,11 +16435,11 @@
             "properties": {
               "text": {
                 "type": "string",
-                "description": "Text for this platform instead of the post's `text`."
+                "description": "Overrides the post's `text`."
               },
               "firstComment": {
                 "type": "string",
-                "description": "First comment for this platform instead of the post's `firstComment`; `\"\"` posts none here."
+                "description": "Overrides the post's `firstComment`; `\"\"` for none."
               },
               "thread": {
                 "maxItems": 25,
@@ -16188,7 +16458,7 @@
             "properties": {
               "text": {
                 "type": "string",
-                "description": "Text for this platform instead of the post's `text`."
+                "description": "Overrides the post's `text`."
               },
               "embeds": {
                 "description": "Rich embeds under the message.",
@@ -16228,7 +16498,7 @@
             "properties": {
               "text": {
                 "type": "string",
-                "description": "Text for this platform instead of the post's `text`."
+                "description": "Overrides the post's `text`."
               },
               "parseMode": {
                 "description": "Format the text with Telegram's rules (escape plain characters); omit for plain text.",
@@ -16263,11 +16533,11 @@
             "properties": {
               "text": {
                 "type": "string",
-                "description": "Text for this platform instead of the post's `text`."
+                "description": "Overrides the post's `text`."
               },
               "firstComment": {
                 "type": "string",
-                "description": "First comment for this platform instead of the post's `firstComment`; `\"\"` posts none here."
+                "description": "Overrides the post's `firstComment`; `\"\"` for none."
               },
               "thread": {
                 "maxItems": 25,
@@ -16290,7 +16560,7 @@
               },
               "firstComment": {
                 "type": "string",
-                "description": "First comment for this platform instead of the post's `firstComment`; `\"\"` posts none here."
+                "description": "Overrides the post's `firstComment`; `\"\"` for none."
               },
               "title": {
                 "description": "Video title, up to 100 characters, no `<` or `>`. The post's text becomes the description. When omitted: the text's first line, cut to 100 characters.",
@@ -16375,14 +16645,14 @@
                 "properties": {
                   "text": {
                     "type": "string",
-                    "description": "Text for this platform instead of the post's `text`."
+                    "description": "Overrides the post's `text`."
                   },
                   "firstComment": {
                     "type": "string",
-                    "description": "First comment for this platform instead of the post's `firstComment`; `\"\"` posts none here."
+                    "description": "Overrides the post's `firstComment`; `\"\"` for none."
                   },
                   "placement": {
-                    "description": "Where the post appears. Allowed values depend on the media; see `placements` in GET /api/platforms. When omitted: one image is `feed`, 2+ images are `carousel`, one video is `reel`. A `story` disappears after 24 hours.",
+                    "description": "Where the post appears; allowed values per media in `placements` (GET /api/platforms). Default: one image is `feed`, 2+ images are `carousel`, one video is `reel`. A `story` disappears after 24 hours.",
                     "type": "string",
                     "enum": [
                       "feed",
@@ -16468,14 +16738,14 @@
                 "properties": {
                   "text": {
                     "type": "string",
-                    "description": "Text for this platform instead of the post's `text`."
+                    "description": "Overrides the post's `text`."
                   },
                   "firstComment": {
                     "type": "string",
-                    "description": "First comment for this platform instead of the post's `firstComment`; `\"\"` posts none here."
+                    "description": "Overrides the post's `firstComment`; `\"\"` for none."
                   },
                   "placement": {
-                    "description": "Where the post appears. Allowed values depend on the media; see `placements` in GET /api/platforms. When omitted: `feed`. A `story` disappears after 24 hours.",
+                    "description": "Where the post appears; allowed values per media in `placements` (GET /api/platforms). Default: `feed`. A `story` disappears after 24 hours.",
                     "type": "string",
                     "enum": [
                       "feed",
@@ -16499,11 +16769,11 @@
                 "properties": {
                   "text": {
                     "type": "string",
-                    "description": "Text for this platform instead of the post's `text`."
+                    "description": "Overrides the post's `text`."
                   },
                   "firstComment": {
                     "type": "string",
-                    "description": "First comment for this platform instead of the post's `firstComment`; `\"\"` posts none here."
+                    "description": "Overrides the post's `firstComment`; `\"\"` for none."
                   },
                   "visibility": {
                     "description": "Who can see the post. Default PUBLIC.",
@@ -16545,7 +16815,7 @@
                 "properties": {
                   "text": {
                     "type": "string",
-                    "description": "Text for this platform instead of the post's `text`."
+                    "description": "Overrides the post's `text`."
                   },
                   "privacyLevel": {
                     "description": "Required unless `inboxDraft`; no default, the user picks it from the account's `platformMetadata.privacyLevelOptions`.",
@@ -16602,7 +16872,7 @@
                     "type": "boolean"
                   },
                   "inboxDraft": {
-                    "description": "Send to the creator's TikTok inbox as a draft instead; they post it in the TikTok app. The account is `published` once it is in the inbox (with a warning); no privacy or consent needed. A video draft has no caption.",
+                    "description": "Send to the creator's TikTok inbox as a draft; they post it in the TikTok app. The account is `published` once it is there (with a warning); no privacy or consent needed. Video drafts have no caption.",
                     "type": "boolean"
                   }
                 },
@@ -16621,11 +16891,11 @@
                 "properties": {
                   "text": {
                     "type": "string",
-                    "description": "Text for this platform instead of the post's `text`."
+                    "description": "Overrides the post's `text`."
                   },
                   "firstComment": {
                     "type": "string",
-                    "description": "First comment for this platform instead of the post's `firstComment`; `\"\"` posts none here."
+                    "description": "Overrides the post's `firstComment`; `\"\"` for none."
                   },
                   "thread": {
                     "maxItems": 25,
@@ -16651,11 +16921,11 @@
                 "properties": {
                   "text": {
                     "type": "string",
-                    "description": "Text for this platform instead of the post's `text`."
+                    "description": "Overrides the post's `text`."
                   },
                   "firstComment": {
                     "type": "string",
-                    "description": "First comment for this platform instead of the post's `firstComment`; `\"\"` posts none here."
+                    "description": "Overrides the post's `firstComment`; `\"\"` for none."
                   },
                   "thread": {
                     "maxItems": 25,
@@ -16681,7 +16951,7 @@
                 "properties": {
                   "text": {
                     "type": "string",
-                    "description": "Text for this platform instead of the post's `text`."
+                    "description": "Overrides the post's `text`."
                   },
                   "embeds": {
                     "description": "Rich embeds under the message.",
@@ -16728,7 +16998,7 @@
                 "properties": {
                   "text": {
                     "type": "string",
-                    "description": "Text for this platform instead of the post's `text`."
+                    "description": "Overrides the post's `text`."
                   },
                   "parseMode": {
                     "description": "Format the text with Telegram's rules (escape plain characters); omit for plain text.",
@@ -16770,11 +17040,11 @@
                 "properties": {
                   "text": {
                     "type": "string",
-                    "description": "Text for this platform instead of the post's `text`."
+                    "description": "Overrides the post's `text`."
                   },
                   "firstComment": {
                     "type": "string",
-                    "description": "First comment for this platform instead of the post's `firstComment`; `\"\"` posts none here."
+                    "description": "Overrides the post's `firstComment`; `\"\"` for none."
                   },
                   "thread": {
                     "maxItems": 25,
@@ -16804,7 +17074,7 @@
                   },
                   "firstComment": {
                     "type": "string",
-                    "description": "First comment for this platform instead of the post's `firstComment`; `\"\"` posts none here."
+                    "description": "Overrides the post's `firstComment`; `\"\"` for none."
                   },
                   "title": {
                     "description": "Video title, up to 100 characters, no `<` or `>`. The post's text becomes the description. When omitted: the text's first line, cut to 100 characters.",
@@ -18735,7 +19005,7 @@
             ]
           },
           "altText": {
-            "description": "Alt text (image description) for accessibility. Sent to the platforms that take it, up to each one's `altText.maxLength` in GET /api/platforms; elsewhere it is left out with a warning on the platform post.",
+            "description": "Alt text (image description). Sent where the platform takes it, up to its `altText.maxLength` (GET /api/platforms); elsewhere left out with a warning on the platform post.",
             "anyOf": [
               {
                 "type": "string",
@@ -18945,7 +19215,7 @@
           "crop",
           "none"
         ],
-        "description": "How media outside a platform's aspect ratio is fitted (`media.conversion` in GET /api/platforms), e.g. Instagram feed 4:5 to 1.91:1, Reels, Stories and TikTok 9:16, and on Pinterest a carousel's later images to the first one's ratio. pad: bars around the whole frame (white on images, black on video); crop: the centre fills the frame; none: the ratio stays as uploaded (a platform that requires one may refuse it). Default: pad."
+        "description": "How media outside a platform's aspect ratio is fitted (`media.conversion` in GET /api/platforms), e.g. Instagram feed 4:5 to 1.91:1, Reels, Stories and TikTok 9:16, Pinterest carousel images to the first one's ratio. pad: bars around the frame (white on images, black on video); crop: the centre fills the frame; none: kept as uploaded (a platform that requires a ratio may refuse it). Default: pad."
       },
       "MediaTransform": {
         "type": "object",
@@ -21435,6 +21705,64 @@
           "id",
           "status",
           "uploadPageUrl",
+          "uploadUrl",
+          "method",
+          "headers",
+          "limits",
+          "createdAt",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "MediaUploadDirect": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "const": "pending"
+          },
+          "uploadUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "PUT the file's bytes here yourself, as the request body"
+          },
+          "method": {
+            "type": "string",
+            "const": "PUT",
+            "description": "HTTP method for `uploadUrl`"
+          },
+          "headers": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Headers for `uploadUrl`. Also send `x-content-type` with the file's MIME type."
+          },
+          "limits": {
+            "$ref": "#/components/schemas/MediaUploadLimits"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 timestamp"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`uploadUrl` stops accepting the file at this time"
+          }
+        },
+        "required": [
+          "id",
+          "status",
           "uploadUrl",
           "method",
           "headers",

@@ -57,7 +57,7 @@ class MediaInput(TypedDict):
     height: NotRequired[Optional[int]]
     #: Video duration in seconds
     durationSeconds: NotRequired[Optional[float]]
-    #: Alt text (image description) for accessibility. Sent to the platforms that take it, up to each one's `altText.maxLength` in GET /api/platforms; elsewhere it is left out with a warning on the platform post.
+    #: Alt text (image description). Sent where the platform takes it, up to its `altText.maxLength` (GET /api/platforms); elsewhere left out with a warning on the platform post.
     altText: NotRequired[Optional[str]]
     #: Thumbnail image URL
     thumbnailUrl: NotRequired[Optional[str]]
@@ -129,11 +129,11 @@ class PostOptionsInstagramUserTagsItem(TypedDict):
 
 class PostOptionsInstagram(TypedDict):
     """Instagram options."""
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
-    #: First comment for this platform instead of the post's `firstComment`; `""` posts none here.
+    #: Overrides the post's `firstComment`; `""` for none.
     firstComment: NotRequired[str]
-    #: Where the post appears. Allowed values depend on the media; see `placements` in GET /api/platforms. When omitted: one image is `feed`, 2+ images are `carousel`, one video is `reel`. A `story` disappears after 24 hours.
+    #: Where the post appears; allowed values per media in `placements` (GET /api/platforms). Default: one image is `feed`, 2+ images are `carousel`, one video is `reel`. A `story` disappears after 24 hours.
     placement: NotRequired[Literal["feed", "story", "reel", "carousel"]]
     #: Up to 3 collaborators, invited to show the post on their profiles. Not on stories.
     collaborators: NotRequired[List[str]]
@@ -149,19 +149,19 @@ class PostOptionsInstagram(TypedDict):
 
 class PostOptionsFacebook(TypedDict):
     """Facebook options."""
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
-    #: First comment for this platform instead of the post's `firstComment`; `""` posts none here.
+    #: Overrides the post's `firstComment`; `""` for none.
     firstComment: NotRequired[str]
-    #: Where the post appears. Allowed values depend on the media; see `placements` in GET /api/platforms. When omitted: `feed`. A `story` disappears after 24 hours.
+    #: Where the post appears; allowed values per media in `placements` (GET /api/platforms). Default: `feed`. A `story` disappears after 24 hours.
     placement: NotRequired[Literal["feed", "story", "reel"]]
 
 
 class PostOptionsLinkedin(TypedDict):
     """LinkedIn options."""
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
-    #: First comment for this platform instead of the post's `firstComment`; `""` posts none here.
+    #: Overrides the post's `firstComment`; `""` for none.
     firstComment: NotRequired[str]
     #: Who can see the post. Default PUBLIC.
     visibility: NotRequired[Literal["PUBLIC", "CONNECTIONS"]]
@@ -177,7 +177,7 @@ class PostOptionsLinkedin(TypedDict):
 
 class PostOptionsTiktok(TypedDict):
     """TikTok options."""
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
     #: Required unless `inboxDraft`; no default, the user picks it from the account's `platformMetadata.privacyLevelOptions`.
     privacyLevel: NotRequired[Literal["PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS", "FOLLOWER_OF_CREATOR", "SELF_ONLY"]]
@@ -201,15 +201,15 @@ class PostOptionsTiktok(TypedDict):
     brandOrganicToggle: NotRequired[bool]
     #: Video only: AI-generated.
     isAigc: NotRequired[bool]
-    #: Send to the creator's TikTok inbox as a draft instead; they post it in the TikTok app. The account is `published` once it is in the inbox (with a warning); no privacy or consent needed. A video draft has no caption.
+    #: Send to the creator's TikTok inbox as a draft; they post it in the TikTok app. The account is `published` once it is there (with a warning); no privacy or consent needed. Video drafts have no caption.
     inboxDraft: NotRequired[bool]
 
 
 class PostOptionsThreads(TypedDict):
     """Threads options."""
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
-    #: First comment for this platform instead of the post's `firstComment`; `""` posts none here.
+    #: Overrides the post's `firstComment`; `""` for none.
     firstComment: NotRequired[str]
     #: This platform's thread instead of `thread`; `[]` for none.
     thread: NotRequired[List[ThreadItemInput]]
@@ -217,9 +217,9 @@ class PostOptionsThreads(TypedDict):
 
 class PostOptionsTwitter(TypedDict):
     """X options."""
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
-    #: First comment for this platform instead of the post's `firstComment`; `""` posts none here.
+    #: Overrides the post's `firstComment`; `""` for none.
     firstComment: NotRequired[str]
     #: This platform's thread instead of `thread`; `[]` for none.
     thread: NotRequired[List[ThreadItemInput]]
@@ -227,7 +227,7 @@ class PostOptionsTwitter(TypedDict):
 
 class PostOptionsDiscord(TypedDict):
     """Discord options."""
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
     #: Rich embeds under the message.
     embeds: NotRequired[List[DiscordEmbed]]
@@ -242,7 +242,7 @@ class PostOptionsDiscord(TypedDict):
 
 class PostOptionsTelegram(TypedDict):
     """Telegram options."""
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
     #: Format the text with Telegram's rules (escape plain characters); omit for plain text.
     parseMode: NotRequired[Literal["MarkdownV2", "HTML"]]
@@ -258,9 +258,9 @@ class PostOptionsTelegram(TypedDict):
 
 class PostOptionsBluesky(TypedDict):
     """Bluesky options."""
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
-    #: First comment for this platform instead of the post's `firstComment`; `""` posts none here.
+    #: Overrides the post's `firstComment`; `""` for none.
     firstComment: NotRequired[str]
     #: This platform's thread instead of `thread`; `[]` for none.
     thread: NotRequired[List[ThreadItemInput]]
@@ -270,7 +270,7 @@ class PostOptionsYoutube(TypedDict):
     """YouTube options."""
     #: Video description for YouTube instead of the post's `text`.
     text: NotRequired[str]
-    #: First comment for this platform instead of the post's `firstComment`; `""` posts none here.
+    #: Overrides the post's `firstComment`; `""` for none.
     firstComment: NotRequired[str]
     #: Video title, up to 100 characters, no `<` or `>`. The post's text becomes the description. When omitted: the text's first line, cut to 100 characters.
     title: NotRequired[str]
@@ -338,11 +338,11 @@ class PostOptionsUpdateInstagramUserTagsItem(TypedDict):
 
 
 class PostOptionsUpdateInstagram(TypedDict):
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
-    #: First comment for this platform instead of the post's `firstComment`; `""` posts none here.
+    #: Overrides the post's `firstComment`; `""` for none.
     firstComment: NotRequired[str]
-    #: Where the post appears. Allowed values depend on the media; see `placements` in GET /api/platforms. When omitted: one image is `feed`, 2+ images are `carousel`, one video is `reel`. A `story` disappears after 24 hours.
+    #: Where the post appears; allowed values per media in `placements` (GET /api/platforms). Default: one image is `feed`, 2+ images are `carousel`, one video is `reel`. A `story` disappears after 24 hours.
     placement: NotRequired[Literal["feed", "story", "reel", "carousel"]]
     #: Up to 3 collaborators, invited to show the post on their profiles. Not on stories.
     collaborators: NotRequired[List[str]]
@@ -357,18 +357,18 @@ class PostOptionsUpdateInstagram(TypedDict):
 
 
 class PostOptionsUpdateFacebook(TypedDict):
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
-    #: First comment for this platform instead of the post's `firstComment`; `""` posts none here.
+    #: Overrides the post's `firstComment`; `""` for none.
     firstComment: NotRequired[str]
-    #: Where the post appears. Allowed values depend on the media; see `placements` in GET /api/platforms. When omitted: `feed`. A `story` disappears after 24 hours.
+    #: Where the post appears; allowed values per media in `placements` (GET /api/platforms). Default: `feed`. A `story` disappears after 24 hours.
     placement: NotRequired[Literal["feed", "story", "reel"]]
 
 
 class PostOptionsUpdateLinkedin(TypedDict):
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
-    #: First comment for this platform instead of the post's `firstComment`; `""` posts none here.
+    #: Overrides the post's `firstComment`; `""` for none.
     firstComment: NotRequired[str]
     #: Who can see the post. Default PUBLIC.
     visibility: NotRequired[Literal["PUBLIC", "CONNECTIONS"]]
@@ -383,7 +383,7 @@ class PostOptionsUpdateLinkedin(TypedDict):
 
 
 class PostOptionsUpdateTiktok(TypedDict):
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
     #: Required unless `inboxDraft`; no default, the user picks it from the account's `platformMetadata.privacyLevelOptions`.
     privacyLevel: NotRequired[Literal["PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS", "FOLLOWER_OF_CREATOR", "SELF_ONLY"]]
@@ -407,30 +407,30 @@ class PostOptionsUpdateTiktok(TypedDict):
     brandOrganicToggle: NotRequired[bool]
     #: Video only: AI-generated.
     isAigc: NotRequired[bool]
-    #: Send to the creator's TikTok inbox as a draft instead; they post it in the TikTok app. The account is `published` once it is in the inbox (with a warning); no privacy or consent needed. A video draft has no caption.
+    #: Send to the creator's TikTok inbox as a draft; they post it in the TikTok app. The account is `published` once it is there (with a warning); no privacy or consent needed. Video drafts have no caption.
     inboxDraft: NotRequired[bool]
 
 
 class PostOptionsUpdateThreads(TypedDict):
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
-    #: First comment for this platform instead of the post's `firstComment`; `""` posts none here.
+    #: Overrides the post's `firstComment`; `""` for none.
     firstComment: NotRequired[str]
     #: This platform's thread instead of `thread`; `[]` for none.
     thread: NotRequired[List[ThreadItemInput]]
 
 
 class PostOptionsUpdateTwitter(TypedDict):
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
-    #: First comment for this platform instead of the post's `firstComment`; `""` posts none here.
+    #: Overrides the post's `firstComment`; `""` for none.
     firstComment: NotRequired[str]
     #: This platform's thread instead of `thread`; `[]` for none.
     thread: NotRequired[List[ThreadItemInput]]
 
 
 class PostOptionsUpdateDiscord(TypedDict):
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
     #: Rich embeds under the message.
     embeds: NotRequired[List[DiscordEmbed]]
@@ -444,7 +444,7 @@ class PostOptionsUpdateDiscord(TypedDict):
 
 
 class PostOptionsUpdateTelegram(TypedDict):
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
     #: Format the text with Telegram's rules (escape plain characters); omit for plain text.
     parseMode: NotRequired[Literal["MarkdownV2", "HTML"]]
@@ -459,9 +459,9 @@ class PostOptionsUpdateTelegram(TypedDict):
 
 
 class PostOptionsUpdateBluesky(TypedDict):
-    #: Text for this platform instead of the post's `text`.
+    #: Overrides the post's `text`.
     text: NotRequired[str]
-    #: First comment for this platform instead of the post's `firstComment`; `""` posts none here.
+    #: Overrides the post's `firstComment`; `""` for none.
     firstComment: NotRequired[str]
     #: This platform's thread instead of `thread`; `[]` for none.
     thread: NotRequired[List[ThreadItemInput]]
@@ -470,7 +470,7 @@ class PostOptionsUpdateBluesky(TypedDict):
 class PostOptionsUpdateYoutube(TypedDict):
     #: Video description for YouTube instead of the post's `text`.
     text: NotRequired[str]
-    #: First comment for this platform instead of the post's `firstComment`; `""` posts none here.
+    #: Overrides the post's `firstComment`; `""` for none.
     firstComment: NotRequired[str]
     #: Video title, up to 100 characters, no `<` or `>`. The post's text becomes the description. When omitted: the text's first line, cut to 100 characters.
     title: NotRequired[str]
@@ -999,7 +999,7 @@ class MediaFileInput(TypedDict):
     height: NotRequired[Optional[int]]
     #: Video duration in seconds
     durationSeconds: NotRequired[Optional[float]]
-    #: Alt text (image description) for accessibility. Sent to the platforms that take it, up to each one's `altText.maxLength` in GET /api/platforms; elsewhere it is left out with a warning on the platform post.
+    #: Alt text (image description). Sent where the platform takes it, up to its `altText.maxLength` (GET /api/platforms); elsewhere left out with a warning on the platform post.
     altText: NotRequired[Optional[str]]
     #: Thumbnail image URL
     thumbnailUrl: NotRequired[Optional[str]]
@@ -1606,6 +1606,22 @@ class MediaUploadCreated(TypedDict):
     #: ISO 8601 timestamp
     createdAt: str
     #: The page and `uploadUrl` stop accepting files at this time
+    expiresAt: str
+
+
+class MediaUploadDirect(TypedDict):
+    id: str
+    status: Literal["pending"]
+    #: PUT the file's bytes here yourself, as the request body
+    uploadUrl: str
+    #: HTTP method for `uploadUrl`
+    method: Literal["PUT"]
+    #: Headers for `uploadUrl`. Also send `x-content-type` with the file's MIME type.
+    headers: Dict[str, str]
+    limits: MediaUploadLimits
+    #: ISO 8601 timestamp
+    createdAt: str
+    #: `uploadUrl` stops accepting the file at this time
     expiresAt: str
 
 

@@ -76,7 +76,7 @@ class Posts:
         """
         Create, schedule or publish a post
 
-        Create a post for one or more platforms. `targets` lists platform sets, each with its platforms; omit `platformSetId` for your default set. List several sets to reach several accounts of the same platform in one post (each set holds one account per platform); `platformPosts` then has one entry per account. Without `scheduledFor` it is a draft; set `publishNow` to publish it right away, or `scheduledFor` to publish later. `media` items are public URLs with a required `type` (REST also accepts multipart file uploads up to 4 MB per request; for larger files or files on the user's device use media_upload_create). Use `options.<platform>` for per-platform text and settings. `firstComment` is posted as a comment (a reply on X, Threads and Bluesky) on each new post right after it publishes; a failed comment leaves the post published with `platformPosts[].firstComment.status` failed. `thread` adds follow-up posts on X, Bluesky and Threads, each a reply to the one before (results in `platformPosts[].thread`). Call platforms_list (GET /api/platforms) for each platform's limits, placements and options. In approval mode, a drafts-only key or an Editor gets a draft that waits for an approver instead (see posts_submit).
+        Create a post for one or more platforms. `targets` lists platform sets, each with its platforms; omit `platformSetId` for your default set. List several sets to reach several accounts of the same platform in one post (each set holds one account per platform); `platformPosts` then has one entry per account. Without `scheduledFor` it is a draft; set `publishNow` to publish it right away, or `scheduledFor` to publish later. `media` items are public URLs with a required `type` (REST also accepts multipart file uploads up to 4 MB per request; for larger files use media_upload_direct when you have the file, media_upload_create when it is on the user's device). Use `options.<platform>` for per-platform text and settings. `firstComment` is posted as a comment (a reply on X, Threads and Bluesky) on each new post right after it publishes; a failed comment leaves the post published with `platformPosts[].firstComment.status` failed. `thread` adds follow-up posts on X, Bluesky and Threads, each a reply to the one before (results in `platformPosts[].thread`). Call platforms_list (GET /api/platforms) for each platform's limits, placements and options. In approval mode, a drafts-only key or an Editor gets a draft that waits for an approver instead (see posts_submit).
 
         MCP tool: `posts_create`. Key scope: `posts:write` or `posts:propose`.
 
@@ -240,11 +240,23 @@ class Media:
     def __init__(self, client: Ampost) -> None:
         self._client = client
 
+    def upload_direct(self, body: Optional[models.CreateMediaUploadRequest] = None, **options: Unpack[RequestOptions]) -> models.MediaUploadDirect:
+        """
+        Upload a file you have
+
+        For a file you (the agent or app) have: you upload it, the user does nothing; never ask them to open a page for it. Returns `uploadUrl` + `method` + `headers`: PUT the file there with `x-content-type` set to its MIME type, within 60 minutes. Then poll media_upload_status; once completed, its `files` are `media[]` items for posts_create. For files on the user's device use media_upload_create. Unused files are deleted 24 hours after the upload was created. At most 20 upload links accept files at once (`RATE_LIMITED` with `Retry-After` past that), and each of them holds 200 MB of the plan's media storage while it accepts files (`QUOTA_EXCEEDED` with `details.quota` `storedMediaBytes` when that does not fit).
+
+        MCP tool: `media_upload_direct`. Key scope: `media:write`.
+
+        ``POST /api/media/uploads/direct``
+        """
+        return self._client._request("POST", "/api/media/uploads/direct", body=body, options=options)  # type: ignore[no-any-return]
+
     def create_upload(self, body: Optional[models.CreateMediaUploadRequest] = None, **options: Unpack[RequestOptions]) -> models.MediaUploadCreated:
         """
         Start a media upload
 
-        Get a way to upload a local file for a post. Media in posts_create must be a public URL; use this when the user has the file on their device or you have the file itself. Returns `uploadPageUrl`, an Ampost page where the user uploads files in a browser (in MCP, a client that supports URL elicitation asks the user to open it itself and leaves `uploadPageUrl` out), and `uploadUrl` + `method` + `headers` to PUT one file directly. Both stop accepting files after 60 minutes. Then poll media_upload_status; when it is completed, its `files` are `media[]` items for posts_create. Files that no post uses are deleted 24 hours after the upload was created (by the hourly cleanup). At most 20 upload links accept files at once (`RATE_LIMITED` with `Retry-After` past that), and each of them holds 200 MB of the plan's media storage while it accepts files (`QUOTA_EXCEEDED` with `details.quota` `storedMediaBytes` when that does not fit).
+        For files on the user's device: they upload them on an Ampost page (media in posts_create must be public URLs). If you have the file, use media_upload_direct instead. Returns `uploadPageUrl`, an Ampost page where the user uploads files in a browser (in MCP, a client that supports URL elicitation asks the user to open it itself and leaves `uploadPageUrl` out), and `uploadUrl` + `method` + `headers` to PUT one file directly. Both stop accepting files after 60 minutes. Then poll media_upload_status; when it is completed, its `files` are `media[]` items for posts_create. Files that no post uses are deleted 24 hours after the upload was created. At most 20 upload links accept files at once (`RATE_LIMITED` with `Retry-After` past that), and each of them holds 200 MB of the plan's media storage while it accepts files (`QUOTA_EXCEEDED` with `details.quota` `storedMediaBytes` when that does not fit).
 
         MCP tool: `media_upload_create`. Key scope: `media:write`.
 
@@ -256,7 +268,7 @@ class Media:
         """
         Get a media upload
 
-        Read a media upload: `pending` until files arrive, `completed` with `files`, `failed` with `error` (the direct upload's content was not the type it was sent as), or `expired`. Poll every 3-5 seconds after media_upload_create. Each item in `files` is a `media[]` item (`url`, `type`, `mimeType`, `sizeBytes`, `width`, `height`, `durationSeconds`): pass them to posts_create unchanged.
+        Read a media upload: `pending` until files arrive, `completed` with `files`, `failed` with `error` (the direct upload's content was not the type it was sent as), or `expired`. Poll every 3-5 seconds after media_upload_direct or media_upload_create. Each item in `files` is a `media[]` item (`url`, `type`, `mimeType`, `sizeBytes`, `width`, `height`, `durationSeconds`): pass them to posts_create unchanged.
 
         MCP tool: `media_upload_status`. Key scope: `media:write`.
 
@@ -727,7 +739,7 @@ class AsyncPosts:
         """
         Create, schedule or publish a post
 
-        Create a post for one or more platforms. `targets` lists platform sets, each with its platforms; omit `platformSetId` for your default set. List several sets to reach several accounts of the same platform in one post (each set holds one account per platform); `platformPosts` then has one entry per account. Without `scheduledFor` it is a draft; set `publishNow` to publish it right away, or `scheduledFor` to publish later. `media` items are public URLs with a required `type` (REST also accepts multipart file uploads up to 4 MB per request; for larger files or files on the user's device use media_upload_create). Use `options.<platform>` for per-platform text and settings. `firstComment` is posted as a comment (a reply on X, Threads and Bluesky) on each new post right after it publishes; a failed comment leaves the post published with `platformPosts[].firstComment.status` failed. `thread` adds follow-up posts on X, Bluesky and Threads, each a reply to the one before (results in `platformPosts[].thread`). Call platforms_list (GET /api/platforms) for each platform's limits, placements and options. In approval mode, a drafts-only key or an Editor gets a draft that waits for an approver instead (see posts_submit).
+        Create a post for one or more platforms. `targets` lists platform sets, each with its platforms; omit `platformSetId` for your default set. List several sets to reach several accounts of the same platform in one post (each set holds one account per platform); `platformPosts` then has one entry per account. Without `scheduledFor` it is a draft; set `publishNow` to publish it right away, or `scheduledFor` to publish later. `media` items are public URLs with a required `type` (REST also accepts multipart file uploads up to 4 MB per request; for larger files use media_upload_direct when you have the file, media_upload_create when it is on the user's device). Use `options.<platform>` for per-platform text and settings. `firstComment` is posted as a comment (a reply on X, Threads and Bluesky) on each new post right after it publishes; a failed comment leaves the post published with `platformPosts[].firstComment.status` failed. `thread` adds follow-up posts on X, Bluesky and Threads, each a reply to the one before (results in `platformPosts[].thread`). Call platforms_list (GET /api/platforms) for each platform's limits, placements and options. In approval mode, a drafts-only key or an Editor gets a draft that waits for an approver instead (see posts_submit).
 
         MCP tool: `posts_create`. Key scope: `posts:write` or `posts:propose`.
 
@@ -891,11 +903,23 @@ class AsyncMedia:
     def __init__(self, client: AsyncAmpost) -> None:
         self._client = client
 
+    async def upload_direct(self, body: Optional[models.CreateMediaUploadRequest] = None, **options: Unpack[RequestOptions]) -> models.MediaUploadDirect:
+        """
+        Upload a file you have
+
+        For a file you (the agent or app) have: you upload it, the user does nothing; never ask them to open a page for it. Returns `uploadUrl` + `method` + `headers`: PUT the file there with `x-content-type` set to its MIME type, within 60 minutes. Then poll media_upload_status; once completed, its `files` are `media[]` items for posts_create. For files on the user's device use media_upload_create. Unused files are deleted 24 hours after the upload was created. At most 20 upload links accept files at once (`RATE_LIMITED` with `Retry-After` past that), and each of them holds 200 MB of the plan's media storage while it accepts files (`QUOTA_EXCEEDED` with `details.quota` `storedMediaBytes` when that does not fit).
+
+        MCP tool: `media_upload_direct`. Key scope: `media:write`.
+
+        ``POST /api/media/uploads/direct``
+        """
+        return await self._client._request("POST", "/api/media/uploads/direct", body=body, options=options)  # type: ignore[no-any-return]
+
     async def create_upload(self, body: Optional[models.CreateMediaUploadRequest] = None, **options: Unpack[RequestOptions]) -> models.MediaUploadCreated:
         """
         Start a media upload
 
-        Get a way to upload a local file for a post. Media in posts_create must be a public URL; use this when the user has the file on their device or you have the file itself. Returns `uploadPageUrl`, an Ampost page where the user uploads files in a browser (in MCP, a client that supports URL elicitation asks the user to open it itself and leaves `uploadPageUrl` out), and `uploadUrl` + `method` + `headers` to PUT one file directly. Both stop accepting files after 60 minutes. Then poll media_upload_status; when it is completed, its `files` are `media[]` items for posts_create. Files that no post uses are deleted 24 hours after the upload was created (by the hourly cleanup). At most 20 upload links accept files at once (`RATE_LIMITED` with `Retry-After` past that), and each of them holds 200 MB of the plan's media storage while it accepts files (`QUOTA_EXCEEDED` with `details.quota` `storedMediaBytes` when that does not fit).
+        For files on the user's device: they upload them on an Ampost page (media in posts_create must be public URLs). If you have the file, use media_upload_direct instead. Returns `uploadPageUrl`, an Ampost page where the user uploads files in a browser (in MCP, a client that supports URL elicitation asks the user to open it itself and leaves `uploadPageUrl` out), and `uploadUrl` + `method` + `headers` to PUT one file directly. Both stop accepting files after 60 minutes. Then poll media_upload_status; when it is completed, its `files` are `media[]` items for posts_create. Files that no post uses are deleted 24 hours after the upload was created. At most 20 upload links accept files at once (`RATE_LIMITED` with `Retry-After` past that), and each of them holds 200 MB of the plan's media storage while it accepts files (`QUOTA_EXCEEDED` with `details.quota` `storedMediaBytes` when that does not fit).
 
         MCP tool: `media_upload_create`. Key scope: `media:write`.
 
@@ -907,7 +931,7 @@ class AsyncMedia:
         """
         Get a media upload
 
-        Read a media upload: `pending` until files arrive, `completed` with `files`, `failed` with `error` (the direct upload's content was not the type it was sent as), or `expired`. Poll every 3-5 seconds after media_upload_create. Each item in `files` is a `media[]` item (`url`, `type`, `mimeType`, `sizeBytes`, `width`, `height`, `durationSeconds`): pass them to posts_create unchanged.
+        Read a media upload: `pending` until files arrive, `completed` with `files`, `failed` with `error` (the direct upload's content was not the type it was sent as), or `expired`. Poll every 3-5 seconds after media_upload_direct or media_upload_create. Each item in `files` is a `media[]` item (`url`, `type`, `mimeType`, `sizeBytes`, `width`, `height`, `durationSeconds`): pass them to posts_create unchanged.
 
         MCP tool: `media_upload_status`. Key scope: `media:write`.
 
@@ -1388,6 +1412,7 @@ OPERATIONS: List[Dict[str, Any]] = [
     {"operation_id": "posts_submit", "resource": "posts", "method": "submit", "http_method": "POST", "path": "/api/posts/{postId}/submit", "idempotent": False, "paginated": False},
     {"operation_id": "posts_approve", "resource": "posts", "method": "approve", "http_method": "POST", "path": "/api/posts/{postId}/approve", "idempotent": True, "paginated": False},
     {"operation_id": "posts_reject", "resource": "posts", "method": "reject", "http_method": "POST", "path": "/api/posts/{postId}/reject", "idempotent": False, "paginated": False},
+    {"operation_id": "media_upload_direct", "resource": "media", "method": "upload_direct", "http_method": "POST", "path": "/api/media/uploads/direct", "idempotent": False, "paginated": False},
     {"operation_id": "media_upload_create", "resource": "media", "method": "create_upload", "http_method": "POST", "path": "/api/media/uploads", "idempotent": False, "paginated": False},
     {"operation_id": "media_upload_status", "resource": "media", "method": "get_upload", "http_method": "GET", "path": "/api/media/uploads/{uploadId}", "idempotent": False, "paginated": False},
     {"operation_id": "accounts_list", "resource": "accounts", "method": "list", "http_method": "GET", "path": "/api/accounts", "idempotent": False, "paginated": True},
