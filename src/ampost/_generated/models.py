@@ -1831,12 +1831,17 @@ class ImportPostsCsvResultSummary(TypedDict):
 class ImportPostsCsvResultWarningsItem(TypedDict):
     column: str
     message: str
+    #: Set for a warning about the posts rather than the file: `PUBLISH_LIMIT_NEAR` (with `rows` and `details`), as posts_validate answers it
+    code: NotRequired[str]
+    #: The rows the warning is about
+    rows: NotRequired[List[int]]
+    details: NotRequired[Dict[str, Any]]
 
 
 class ImportPostsCsvResult(TypedDict):
     dryRun: bool
     summary: ImportPostsCsvResultSummary
-    #: Problems that did not stop the import, such as unknown columns
+    #: Problems that did not stop the import, such as unknown columns. Where Ampost shows publish limits, also `PUBLISH_LIMIT_NEAR` when the rows plus the posts already scheduled for one account exceed its daily publish limit on one day (UTC), e.g. TikTok's 15 posts a day: the posts over it wait for the next free slot. Nothing is refused.
     warnings: List[ImportPostsCsvResultWarningsItem]
     #: One result per row, in file order
     rows: List[ImportRowResult]
