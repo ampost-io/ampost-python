@@ -1,5 +1,8 @@
 # Ampost Python SDK
 
+[![PyPI](https://img.shields.io/pypi/v/ampost)](https://pypi.org/project/ampost/)
+[![Downloads](https://img.shields.io/pypi/dm/ampost)](https://pypistats.org/packages/ampost)
+
 The official Python client for the [Ampost API](https://ampost.io/docs?ref=github): publish, schedule
 and track posts on Instagram, Facebook, Threads, TikTok, X, YouTube, Pinterest, Bluesky, Telegram and
 Discord with one call.
