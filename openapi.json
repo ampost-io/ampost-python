@@ -20,7 +20,7 @@
       "get": {
         "operationId": "workspace_get",
         "summary": "Get the current workspace",
-        "description": "Return the workspace this key or connection acts in: its `id`, `name` and whether it is your `personal` one, your `userId` and `role` there, `access` (the scopes and platform sets this call may use, already narrowed to your role) and its `members` with their user id, name, email and role. Every post, account and platform set you reach belongs to this workspace; a key or connection works in one workspace only, so to act in another, use a key made there. A post's `createdBy` is one of the members' `userId`: use this to say who created a post. `xUnits`: the plan's X units this 30-day period (null: no limit); posts_validate gives a post's cost. Any valid key may call it.\n\nMCP tool: `workspace_get`. Key scope: none (any key).",
+        "description": "Return the workspace this key or connection acts in: its `id`, `name` and whether it is your `personal` one, your `userId` and `role` there, `access` (the scopes and platform sets this call may use, already narrowed to your role) and its `members` with their user id, name, email and role. Every post, account and platform set you reach belongs to this workspace; a key or connection works in one workspace only, so to act in another, use a key made there. A post's `createdBy` is one of the members' `userId`: use this to say who created a post. `xUnits`: the plan's X units this 30-day period (null: no limit); posts_validate gives a post's cost. `posts`, `scheduledPosts`: the same for the plan's post and scheduled-post limits. Any valid key may call it.\n\nMCP tool: `workspace_get`. Key scope: none (any key).",
         "tags": [
           "workspaces"
         ],
@@ -119,7 +119,9 @@
                     "limit": 200,
                     "left": 186,
                     "resetsAt": "2026-12-30T08:12:00.000Z"
-                  }
+                  },
+                  "posts": null,
+                  "scheduledPosts": null
                 }
               }
             }
@@ -22912,6 +22914,84 @@
               }
             ],
             "description": "The X allowance of the workspace's plan (the Owner's): a post costs 1 X unit, 13 with a link, plus 1 per image or video and 1 per alt text. Null when the plan has no limit"
+          },
+          "posts": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "used": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "left": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "resetsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "ISO 8601 timestamp"
+                  }
+                },
+                "required": [
+                  "used",
+                  "limit",
+                  "left",
+                  "resetsAt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Posts per 30 days (Free 15), counted when published or scheduled; null: no limit"
+          },
+          "scheduledPosts": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "used": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "left": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "resetsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "ISO 8601 timestamp"
+                  }
+                },
+                "required": [
+                  "used",
+                  "limit",
+                  "left",
+                  "resetsAt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Scheduled posts per 30 days (Free 2), counted when first scheduled or queued; null: no limit"
           }
         },
         "required": [
@@ -22922,7 +23002,9 @@
           "role",
           "access",
           "members",
-          "xUnits"
+          "xUnits",
+          "posts",
+          "scheduledPosts"
         ]
       }
     }

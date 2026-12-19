@@ -1875,6 +1875,22 @@ class WorkspaceXUnits(TypedDict):
     resetsAt: str
 
 
+class WorkspacePosts(TypedDict):
+    used: int
+    limit: int
+    left: int
+    #: ISO 8601 timestamp
+    resetsAt: str
+
+
+class WorkspaceScheduledPosts(TypedDict):
+    used: int
+    limit: int
+    left: int
+    #: ISO 8601 timestamp
+    resetsAt: str
+
+
 class Workspace(TypedDict):
     id: str
     name: str
@@ -1890,6 +1906,10 @@ class Workspace(TypedDict):
     members: List[WorkspaceMember]
     #: The X allowance of the workspace's plan (the Owner's): a post costs 1 X unit, 13 with a link, plus 1 per image or video and 1 per alt text. Null when the plan has no limit
     xUnits: Optional[WorkspaceXUnits]
+    #: Posts per 30 days (Free 15), counted when published or scheduled; null: no limit
+    posts: Optional[WorkspacePosts]
+    #: Scheduled posts per 30 days (Free 2), counted when first scheduled or queued; null: no limit
+    scheduledPosts: Optional[WorkspaceScheduledPosts]
 
 
 class FeedbackSubmitBodyRequest(TypedDict):
