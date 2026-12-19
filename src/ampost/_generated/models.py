@@ -9,6 +9,14 @@ from typing_extensions import Literal, NotRequired, TypedDict
 MediaFit = Literal["pad", "crop", "none"]
 
 
+class QuotaAllowance(TypedDict):
+    used: int
+    limit: int
+    left: int
+    #: ISO 8601 timestamp
+    resetsAt: str
+
+
 class Pagination(TypedDict):
     limit: int
     offset: int
@@ -1255,6 +1263,8 @@ class CreatedPost(TypedDict):
     updatedAt: str
     #: When the post goes to X: each X account's cost in X units and what was left before it
     xUnits: NotRequired[List[CreatedPostXUnitsItem]]
+    #: When it is scheduled on a plan with a limit (Free 2 per 30 days): the count after it
+    scheduledPosts: NotRequired[QuotaAllowance]
 
 
 class PostList(TypedDict):
@@ -1310,6 +1320,8 @@ class PostValidation(TypedDict):
     scheduledFor: Optional[str]
     #: One entry per platform of each target: the platform post posts_create would make
     targets: List[PostValidationTarget]
+    #: When it schedules on a plan with a limit (Free 2 per 30 days): the count before it
+    scheduledPosts: NotRequired[QuotaAllowance]
 
 
 class PostTargetInput(TypedDict):
@@ -1875,22 +1887,6 @@ class WorkspaceXUnits(TypedDict):
     resetsAt: str
 
 
-class WorkspacePosts(TypedDict):
-    used: int
-    limit: int
-    left: int
-    #: ISO 8601 timestamp
-    resetsAt: str
-
-
-class WorkspaceScheduledPosts(TypedDict):
-    used: int
-    limit: int
-    left: int
-    #: ISO 8601 timestamp
-    resetsAt: str
-
-
 class Workspace(TypedDict):
     id: str
     name: str
@@ -1907,9 +1903,9 @@ class Workspace(TypedDict):
     #: The X allowance of the workspace's plan (the Owner's): a post costs 1 X unit, 13 with a link, plus 1 per image or video and 1 per alt text. Null when the plan has no limit
     xUnits: Optional[WorkspaceXUnits]
     #: Posts per 30 days (Free 15), counted when published or scheduled; null: no limit
-    posts: Optional[WorkspacePosts]
+    posts: Optional[QuotaAllowance]
     #: Scheduled posts per 30 days (Free 2), counted when first scheduled or queued; null: no limit
-    scheduledPosts: Optional[WorkspaceScheduledPosts]
+    scheduledPosts: Optional[QuotaAllowance]
 
 
 class FeedbackSubmitBodyRequest(TypedDict):

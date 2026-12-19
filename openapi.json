@@ -15834,6 +15834,37 @@
       }
     },
     "schemas": {
+      "QuotaAllowance": {
+        "type": "object",
+        "properties": {
+          "used": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "left": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "resetsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 timestamp"
+          }
+        },
+        "required": [
+          "used",
+          "limit",
+          "left",
+          "resetsAt"
+        ]
+      },
       "Pagination": {
         "type": "object",
         "properties": {
@@ -20276,6 +20307,10 @@
                 "resetsAt"
               ]
             }
+          },
+          "scheduledPosts": {
+            "description": "When it is scheduled on a plan with a limit (Free 2 per 30 days): the count after it",
+            "$ref": "#/components/schemas/QuotaAllowance"
           }
         },
         "required": [
@@ -20523,6 +20558,10 @@
               "$ref": "#/components/schemas/PostValidationTarget"
             },
             "description": "One entry per platform of each target: the platform post posts_create would make"
+          },
+          "scheduledPosts": {
+            "description": "When it schedules on a plan with a limit (Free 2 per 30 days): the count before it",
+            "$ref": "#/components/schemas/QuotaAllowance"
           }
         },
         "required": [
@@ -22918,35 +22957,7 @@
           "posts": {
             "anyOf": [
               {
-                "type": "object",
-                "properties": {
-                  "used": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
-                  "limit": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
-                  "left": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
-                  "resetsAt": {
-                    "type": "string",
-                    "format": "date-time",
-                    "description": "ISO 8601 timestamp"
-                  }
-                },
-                "required": [
-                  "used",
-                  "limit",
-                  "left",
-                  "resetsAt"
-                ]
+                "$ref": "#/components/schemas/QuotaAllowance"
               },
               {
                 "type": "null"
@@ -22957,35 +22968,7 @@
           "scheduledPosts": {
             "anyOf": [
               {
-                "type": "object",
-                "properties": {
-                  "used": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
-                  "limit": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
-                  "left": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
-                  "resetsAt": {
-                    "type": "string",
-                    "format": "date-time",
-                    "description": "ISO 8601 timestamp"
-                  }
-                },
-                "required": [
-                  "used",
-                  "limit",
-                  "left",
-                  "resetsAt"
-                ]
+                "$ref": "#/components/schemas/QuotaAllowance"
               },
               {
                 "type": "null"
