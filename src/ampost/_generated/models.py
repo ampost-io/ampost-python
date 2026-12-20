@@ -1263,7 +1263,7 @@ class CreatedPost(TypedDict):
     updatedAt: str
     #: When the post goes to X: each X account's cost in X units and what was left before it
     xUnits: NotRequired[List[CreatedPostXUnitsItem]]
-    #: When it is scheduled on a plan with a limit (Free 2 per 30 days): the count after it
+    #: When it is scheduled on a plan with a limit (Free 5 per 30 days): the count after it
     scheduledPosts: NotRequired[QuotaAllowance]
 
 
@@ -1320,7 +1320,7 @@ class PostValidation(TypedDict):
     scheduledFor: Optional[str]
     #: One entry per platform of each target: the platform post posts_create would make
     targets: List[PostValidationTarget]
-    #: When it schedules on a plan with a limit (Free 2 per 30 days): the count before it
+    #: When it schedules on a plan with a limit (Free 5 per 30 days): the count before it
     scheduledPosts: NotRequired[QuotaAllowance]
 
 
