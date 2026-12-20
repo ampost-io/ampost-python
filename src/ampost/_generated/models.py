@@ -1904,7 +1904,7 @@ class Workspace(TypedDict):
     xUnits: Optional[WorkspaceXUnits]
     #: Posts per 30 days (Free 15), counted when published or scheduled; null: no limit
     posts: Optional[QuotaAllowance]
-    #: Scheduled posts per 30 days (Free 2), counted when first scheduled or queued; null: no limit
+    #: Scheduled posts per 30 days (Free 5), counted when first scheduled or queued; null: no limit
     scheduledPosts: Optional[QuotaAllowance]
 
 

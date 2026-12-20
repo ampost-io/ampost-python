@@ -22974,7 +22974,7 @@
                 "type": "null"
               }
             ],
-            "description": "Scheduled posts per 30 days (Free 2), counted when first scheduled or queued; null: no limit"
+            "description": "Scheduled posts per 30 days (Free 5), counted when first scheduled or queued; null: no limit"
           }
         },
         "required": [
