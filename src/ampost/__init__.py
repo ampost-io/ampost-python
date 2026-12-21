@@ -18,7 +18,7 @@ from ._errors import (
     UnprocessableEntityError,
 )
 from ._generated import models
-from ._generated.resources import OPERATIONS
+from ._generated.resources import DEPRECATED_METHODS, OPERATIONS
 from ._media import AsyncMediaResource, MediaResource
 from ._pagination import AsyncPage, AsyncPaginator, SyncPage
 from ._types import IdempotentRequestOptions, RequestOptions
@@ -50,6 +50,7 @@ __all__ = [
     "RequestOptions",
     "IdempotentRequestOptions",
     "OPERATIONS",
+    "DEPRECATED_METHODS",
     "models",
     "__version__",
 ]

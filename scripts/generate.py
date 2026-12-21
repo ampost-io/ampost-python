@@ -247,7 +247,13 @@ def collect_operations(spec: Dict[str, Any], models: Models) -> Tuple[List[Dict[
             op_id = op["operationId"]
             tag = (op.get("tags") or ["default"])[0]
             prefix = tag.replace("-", "_") + "_"
-            name = METHOD_NAMES.get(op_id) or snake(op_id[len(prefix):] if op_id.startswith(prefix) else op_id)
+            def method_name(any_id: str) -> str:
+                return METHOD_NAMES.get(any_id) or snake(any_id[len(prefix):] if any_id.startswith(prefix) else any_id)
+
+            name = method_name(op_id)
+            # A renamed operation lists its old ids in `x-former-operation-ids`: each keeps a deprecated
+            # method under its derived name (when that differs) that warns and calls the current one.
+            formers = [{"id": former, "name": method_name(former)} for former in op.get("x-former-operation-ids", [])]
             params = op.get("parameters", [])
             path_params = sorted(
                 [p["name"] for p in params if p["in"] == "path"], key=lambda n: path.index("{" + n + "}")
@@ -260,6 +266,8 @@ def collect_operations(spec: Dict[str, Any], models: Models) -> Tuple[List[Dict[
                 if body_type is None:
                     body_type = pascal(op_id) + "Body"
                     extra_models[body_type] = body_schema
+                    for former in formers:
+                        former["body_alias"] = pascal(former["id"]) + "Body"
             status = next(code for code in op["responses"] if re.match(r"^2\d\d$", code))
             response_schema = op["responses"][status].get("content", {}).get("application/json", {}).get("schema")
             response_type = "None"
@@ -279,6 +287,7 @@ def collect_operations(spec: Dict[str, Any], models: Models) -> Tuple[List[Dict[
                     "id": op_id,
                     "tag": tag,
                     "name": name,
+                    "formers": formers,
                     "method": method.upper(),
                     "path": path,
                     "summary": op.get("summary"),
@@ -298,13 +307,17 @@ def collect_operations(spec: Dict[str, Any], models: Models) -> Tuple[List[Dict[
     return operations, extra_models
 
 
-def method_source(op: Dict[str, Any], models: Models, is_async: bool) -> str:
+def method_parts(op: Dict[str, Any], models: Models, is_async: bool) -> Dict[str, Any]:
+    """Signature pieces of an operation method, shared by the method and its deprecated aliases."""
     args = ["self"]
+    forward: List[str] = []
     for p in op["path_params"]:
         args.append(f"{py_identifier(p)}: str")
+        forward.append(py_identifier(p))
     if op["body_type"]:
         body = f"models.{op['body_type']}"
         args.append(f"body: {body}" if op["body_required"] else f"body: Optional[{body}] = None")
+        forward.append("body")
     keyword_args: List[str] = []
     query_map: List[Tuple[str, str]] = []
     for p in sorted(op["query"], key=lambda q: not q.get("required")):
@@ -312,11 +325,13 @@ def method_source(op: Dict[str, Any], models: Models, is_async: bool) -> str:
         t = models.type_of(p.get("schema", {}), "Query", quote=False, prefix="models.")
         keyword_args.append(f"{py_name}: {t}" if p.get("required") else f"{py_name}: Optional[{t}] = None")
         query_map.append((p["name"], py_name))
+        forward.append(f"{py_name}={py_name}")
     if keyword_args:
         args.append("*")
         args.extend(keyword_args)
     options_type = "IdempotentRequestOptions" if op["idempotent"] else "RequestOptions"
     args.append(f"**options: Unpack[{options_type}]")
+    forward.append("**options")
 
     path_expr = json.dumps(op["path"])
     if op["path_params"]:
@@ -341,7 +356,12 @@ def method_source(op: Dict[str, Any], models: Models, is_async: bool) -> str:
         awaited = "await " if is_async else ""
         call = f"return {awaited}self._client._request({', '.join(call_args)})  # type: ignore[no-any-return]"
         prefix = "async def" if is_async else "def"
+    return {"args": args, "forward": forward, "returns": returns, "call": call, "prefix": prefix}
 
+
+def method_source(op: Dict[str, Any], models: Models, is_async: bool) -> str:
+    parts = method_parts(op, models, is_async)
+    args, returns, call, prefix = parts["args"], parts["returns"], parts["call"], parts["prefix"]
     notes = [op["summary"] or "", "", op["description"] or "", "", f"``{op['method']} {op['path']}``"]
     if op["idempotent"]:
         notes.append("Sends an ``Idempotency-Key``: yours (``idempotency_key=``), or a generated one kept across retries.")
@@ -356,6 +376,26 @@ def method_source(op: Dict[str, Any], models: Models, is_async: bool) -> str:
     return signature + doc + f"        {call}\n"
 
 
+def alias_source(op: Dict[str, Any], former: Dict[str, Any], models: Models, is_async: bool) -> str:
+    """A deprecated method under a former operation's name: warns, then calls the current method."""
+    parts = method_parts(op, models, is_async)
+    resource = snake(op["tag"])
+    message = (
+        f"{resource}.{former['name']}() is deprecated: use {resource}.{op['name']}() "
+        f"(operation {former['id']} was renamed to {op['id']})"
+    )
+    awaited = "await " if parts["prefix"] == "async def" else ""
+    lines = [
+        f"    {parts['prefix']} {former['name']}({', '.join(parts['args'])}) -> {parts['returns']}:",
+        docstring(
+            f"Deprecated: use ``{op['name']}()``. Renamed from ``{former['id']}`` to ``{op['id']}``.", "        "
+        ).rstrip("\n"),
+        f"        warnings.warn({json.dumps(message)}, DeprecationWarning, stacklevel=2)",
+        f"        return {awaited}self.{op['name']}({', '.join(parts['forward'])})",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def resources_source(operations: List[Dict[str, Any]], models: Models) -> str:
     tags: List[str] = []
     for op in operations:
@@ -365,6 +405,7 @@ def resources_source(operations: List[Dict[str, Any]], models: Models) -> str:
         HEADER,
         "from __future__ import annotations",
         "",
+        "import warnings",
         "from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union",
         "",
         "from typing_extensions import Literal, Unpack",
@@ -394,6 +435,13 @@ def resources_source(operations: List[Dict[str, Any]], models: Models) -> str:
                 names.add(op["name"])
                 out.append("")
                 out.append(method_source(op, models, is_async).rstrip("\n"))
+            for op in (o for o in operations if o["tag"] == tag):
+                for former in op["formers"]:
+                    if former["name"] in names:
+                        continue  # same method name as before, or taken by a current operation
+                    names.add(former["name"])
+                    out.append("")
+                    out.append(alias_source(op, former, models, is_async).rstrip("\n"))
             out.append("")
     for is_async in (False, True):
         base = "_AsyncResources" if is_async else "_SyncResources"
@@ -424,6 +472,22 @@ def resources_source(operations: List[Dict[str, Any]], models: Models) -> str:
         }
         out.append(f"    {json.dumps(entry).replace('true', 'True').replace('false', 'False')},")
     out.append("]")
+    out.append("")
+    out.append("#: Deprecated methods kept under a renamed operation's former name (``x-former-operation-ids``).")
+    out.append("DEPRECATED_METHODS: List[Dict[str, Any]] = [")
+    for op in operations:
+        for former in op["formers"]:
+            if former["name"] == op["name"]:
+                continue
+            entry = {
+                "former_operation_id": former["id"],
+                "operation_id": op["id"],
+                "resource": snake(op["tag"]),
+                "method": former["name"],
+                "replacement": op["name"],
+            }
+            out.append(f"    {json.dumps(entry)},")
+    out.append("]")
     return "\n".join(out) + "\n"
 
 
@@ -435,6 +499,17 @@ def main() -> None:
     models = Models(spec)
     operations, extra_models = collect_operations(spec, models)
     models_py = models.build(extra_models)
+    aliases = [
+        (former["body_alias"], op["body_type"], former["id"], op["id"])
+        for op in operations
+        for former in op["formers"]
+        if former.get("body_alias") and former["body_alias"] != op["body_type"]
+    ]
+    if aliases:
+        models_py += "\n" + "".join(
+            f"#: Deprecated: use ``{new}``. Renamed from ``{old_id}`` to ``{new_id}``.\n{old} = {new}\n"
+            for old, new, old_id, new_id in aliases
+        )
     resources_py = resources_source(operations, models)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "__init__.py").write_text(HEADER, encoding="utf-8")
