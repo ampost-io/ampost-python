@@ -18130,7 +18130,7 @@
         "properties": {
           "available": {
             "type": "boolean",
-            "description": "Ampost collects analytics on this platform (not on Discord)"
+            "description": "Ampost collects analytics on this platform (not on Discord or LinkedIn)"
           },
           "optInRequired": {
             "type": "boolean",

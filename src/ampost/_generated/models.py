@@ -795,7 +795,7 @@ class AccountHealth(TypedDict):
 
 class AccountAnalytics(TypedDict):
     """Whether Ampost collects analytics for the account."""
-    #: Ampost collects analytics on this platform (not on Discord)
+    #: Ampost collects analytics on this platform (not on Discord or LinkedIn)
     available: bool
     #: Analytics reads cost X units, so the account must opt in with accounts_set_analytics (X on Max and Scale)
     optInRequired: bool
