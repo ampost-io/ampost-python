@@ -1,6 +1,6 @@
 [project]
 name = "ampost"
-version = "0.4.1"
+version = "0.4.2"
 description = "Official Python client for the Ampost API: publish and schedule posts on Instagram, Facebook, LinkedIn, Threads, TikTok, X, YouTube, Pinterest, Bluesky, Telegram and Discord"
 readme = "README.md"
 license = "MIT"
