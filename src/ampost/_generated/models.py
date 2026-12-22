@@ -1219,6 +1219,14 @@ class Post(TypedDict):
     updatedAt: str
 
 
+class ValidationIssue(TypedDict):
+    #: The error code posts_create (or the publish) would answer with, e.g. `VALIDATION_FAILED`, `PLATFORM_NOT_CONNECTED`, `UPGRADE_REQUIRED`, `TOKEN_EXPIRED`
+    code: str
+    #: What is wrong, safe to show to the user
+    message: str
+    details: Optional[Dict[str, Any]]
+
+
 class CreatedPostXUnitsItem(TypedDict):
     platformSetId: str
     needed: int
@@ -1265,19 +1273,13 @@ class CreatedPost(TypedDict):
     xUnits: NotRequired[List[CreatedPostXUnitsItem]]
     #: When it is scheduled on a plan with a limit (Free 5 per 30 days): the count after it
     scheduledPosts: NotRequired[QuotaAllowance]
+    #: Scheduled or queued posts: what will fail at publish time unless fixed before, e.g. `VIDEO_UPLOAD_NOT_ALLOWED`. Absent when nothing is known. Show it to the user
+    warnings: NotRequired[List[ValidationIssue]]
 
 
 class PostList(TypedDict):
     data: List[Post]
     pagination: Pagination
-
-
-class ValidationIssue(TypedDict):
-    #: The error code posts_create (or the publish) would answer with, e.g. `VALIDATION_FAILED`, `PLATFORM_NOT_CONNECTED`, `UPGRADE_REQUIRED`, `TOKEN_EXPIRED`
-    code: str
-    #: What is wrong, safe to show to the user
-    message: str
-    details: Optional[Dict[str, Any]]
 
 
 class MediaConversionPreview(TypedDict):
