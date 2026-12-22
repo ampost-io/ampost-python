@@ -4,7 +4,7 @@
 [![Downloads](https://img.shields.io/pypi/dm/ampost)](https://pypistats.org/packages/ampost)
 
 The official Python client for the [Ampost API](https://ampost.io/docs?ref=github): publish, schedule
-and track posts on Instagram, Facebook, Threads, TikTok, X, YouTube, Pinterest, Bluesky, Telegram and
+and track posts on Instagram, Facebook, LinkedIn, Threads, TikTok, X, YouTube, Pinterest, Bluesky, Telegram and
 Discord with one call.
 
 - Typed requests and responses (`TypedDict`s) for every endpoint, generated from the [OpenAPI document](https://api.ampost.io/openapi.json)

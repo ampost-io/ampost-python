@@ -1,3 +1,3 @@
 """The package version; a test keeps it equal to pyproject.toml."""
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
