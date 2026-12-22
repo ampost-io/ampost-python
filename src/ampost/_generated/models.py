@@ -734,7 +734,7 @@ class PlatformMetadata(TypedDict):
     displayName: NotRequired[str]
     #: LinkedIn: the member's locale
     locale: NotRequired[str]
-    #: LinkedIn: whether posting as a Company Page is enabled
+    #: LinkedIn: whether posting as a Company Page is enabled. Always false today: Company Pages are not supported
     organizationPostingEnabled: NotRequired[bool]
     #: Instagram: the account type, for example BUSINESS or MEDIA_CREATOR. Pinterest: BUSINESS or PINNER
     accountType: NotRequired[str]

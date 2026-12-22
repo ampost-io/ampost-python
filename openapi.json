@@ -3,7 +3,7 @@
   "info": {
     "title": "Ampost API",
     "version": "1.0.0",
-    "description": "Publish to Instagram, Facebook, LinkedIn, TikTok, Threads, X, YouTube, Pinterest, Bluesky, Telegram, Discord with one API.  A coming-soon platform is listed with `availability: \"coming_soon\"` in GET /api/platforms and answers 403 `PLATFORM_COMING_SOON` until it opens to your account. Every operation is also an MCP tool at /mcp with the same input and output."
+    "description": "Publish to Instagram, Facebook, LinkedIn, TikTok, Threads, X, YouTube, Pinterest, Bluesky, Telegram, Discord with one API. Every operation is also an MCP tool at /mcp with the same input and output."
   },
   "servers": [
     {
@@ -17992,7 +17992,7 @@
             "type": "string"
           },
           "organizationPostingEnabled": {
-            "description": "LinkedIn: whether posting as a Company Page is enabled",
+            "description": "LinkedIn: whether posting as a Company Page is enabled. Always false today: Company Pages are not supported",
             "type": "boolean"
           },
           "accountType": {
