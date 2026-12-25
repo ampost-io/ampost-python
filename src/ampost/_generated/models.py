@@ -141,11 +141,11 @@ class PostOptionsInstagram(TypedDict):
     text: NotRequired[str]
     #: Overrides the post's `firstComment`; `""` for none.
     firstComment: NotRequired[str]
-    #: Where the post appears; allowed values per media in `placements` (GET /api/platforms). Default: one image is `feed`, 2+ images are `carousel`, one video is `reel`. A `story` disappears after 24 hours.
+    #: Where the post appears; allowed values per media in `placements` (GET /api/platforms). Default: one image `feed`, 2+ items `carousel`, one video `reel`. A `story` disappears after 24 hours.
     placement: NotRequired[Literal["feed", "story", "reel", "carousel"]]
     #: Up to 3 collaborators, invited to show the post on their profiles. Not on stories.
     collaborators: NotRequired[List[str]]
-    #: People tagged, up to 20 per media item (`mediaIndex`, default 0). `x`, `y` (0-1 from top left) required on images, optional on stories, none on reels.
+    #: People tagged, up to 20 per media item (`mediaIndex`, default 0). `x`, `y` (0-1 from top left) required on images, optional on stories, none on other videos.
     userTags: NotRequired[List[PostOptionsInstagramUserTagsItem]]
     #: Reels: cover image, a public https JPEG. Or `thumbOffset`.
     coverUrl: NotRequired[str]
@@ -350,11 +350,11 @@ class PostOptionsUpdateInstagram(TypedDict):
     text: NotRequired[str]
     #: Overrides the post's `firstComment`; `""` for none.
     firstComment: NotRequired[str]
-    #: Where the post appears; allowed values per media in `placements` (GET /api/platforms). Default: one image is `feed`, 2+ images are `carousel`, one video is `reel`. A `story` disappears after 24 hours.
+    #: Where the post appears; allowed values per media in `placements` (GET /api/platforms). Default: one image `feed`, 2+ items `carousel`, one video `reel`. A `story` disappears after 24 hours.
     placement: NotRequired[Literal["feed", "story", "reel", "carousel"]]
     #: Up to 3 collaborators, invited to show the post on their profiles. Not on stories.
     collaborators: NotRequired[List[str]]
-    #: People tagged, up to 20 per media item (`mediaIndex`, default 0). `x`, `y` (0-1 from top left) required on images, optional on stories, none on reels.
+    #: People tagged, up to 20 per media item (`mediaIndex`, default 0). `x`, `y` (0-1 from top left) required on images, optional on stories, none on other videos.
     userTags: NotRequired[List[PostOptionsUpdateInstagramUserTagsItem]]
     #: Reels: cover image, a public https JPEG. Or `thumbOffset`.
     coverUrl: NotRequired[str]
@@ -686,6 +686,8 @@ PlatformPlacementsByMediaShape = TypedDict(
         "single-image": "List[str]",
         "multi-image": "List[str]",
         "single-video": "List[str]",
+        "multi-video": "List[str]",
+        "mixed": "List[str]",
     },
 )
 
@@ -697,6 +699,8 @@ PlatformPlacementsDefaultByMediaShape = TypedDict(
         "single-image": "Optional[str]",
         "multi-image": "Optional[str]",
         "single-video": "Optional[str]",
+        "multi-video": "Optional[str]",
+        "mixed": "Optional[str]",
     },
 )
 
@@ -722,7 +726,7 @@ class Platform(TypedDict):
     thread: PlatformThread
     altText: PlatformAltText
     media: PlatformMedia
-    #: Placement choices by media shape, or null when the platform has no placements
+    #: Placement choices by media shape (`mixed`: images and videos), or null when the platform has no placements
     placements: Optional[PlatformPlacements]
     #: JSON Schema of `options.<platform>`
     options: Dict[str, Any]

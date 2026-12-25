@@ -16239,7 +16239,7 @@
                 "description": "Overrides the post's `firstComment`; `\"\"` for none."
               },
               "placement": {
-                "description": "Where the post appears; allowed values per media in `placements` (GET /api/platforms). Default: one image is `feed`, 2+ images are `carousel`, one video is `reel`. A `story` disappears after 24 hours.",
+                "description": "Where the post appears; allowed values per media in `placements` (GET /api/platforms). Default: one image `feed`, 2+ items `carousel`, one video `reel`. A `story` disappears after 24 hours.",
                 "type": "string",
                 "enum": [
                   "feed",
@@ -16259,7 +16259,7 @@
                 }
               },
               "userTags": {
-                "description": "People tagged, up to 20 per media item (`mediaIndex`, default 0). `x`, `y` (0-1 from top left) required on images, optional on stories, none on reels.",
+                "description": "People tagged, up to 20 per media item (`mediaIndex`, default 0). `x`, `y` (0-1 from top left) required on images, optional on stories, none on other videos.",
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -16690,7 +16690,7 @@
                     "description": "Overrides the post's `firstComment`; `\"\"` for none."
                   },
                   "placement": {
-                    "description": "Where the post appears; allowed values per media in `placements` (GET /api/platforms). Default: one image is `feed`, 2+ images are `carousel`, one video is `reel`. A `story` disappears after 24 hours.",
+                    "description": "Where the post appears; allowed values per media in `placements` (GET /api/platforms). Default: one image `feed`, 2+ items `carousel`, one video `reel`. A `story` disappears after 24 hours.",
                     "type": "string",
                     "enum": [
                       "feed",
@@ -16710,7 +16710,7 @@
                     }
                   },
                   "userTags": {
-                    "description": "People tagged, up to 20 per media item (`mediaIndex`, default 0). `x`, `y` (0-1 from top left) required on images, optional on stories, none on reels.",
+                    "description": "People tagged, up to 20 per media item (`mediaIndex`, default 0). `x`, `y` (0-1 from top left) required on images, optional on stories, none on other videos.",
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -17899,13 +17899,27 @@
                         "items": {
                           "type": "string"
                         }
+                      },
+                      "multi-video": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "mixed": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       }
                     },
                     "required": [
                       "none",
                       "single-image",
                       "multi-image",
-                      "single-video"
+                      "single-video",
+                      "multi-video",
+                      "mixed"
                     ]
                   },
                   "defaultByMediaShape": {
@@ -17934,13 +17948,27 @@
                           "string",
                           "null"
                         ]
+                      },
+                      "multi-video": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "mixed": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
                       "none",
                       "single-image",
                       "multi-image",
-                      "single-video"
+                      "single-video",
+                      "multi-video",
+                      "mixed"
                     ]
                   }
                 },
@@ -17954,7 +17982,7 @@
                 "type": "null"
               }
             ],
-            "description": "Placement choices by media shape, or null when the platform has no placements"
+            "description": "Placement choices by media shape (`mixed`: images and videos), or null when the platform has no placements"
           },
           "options": {
             "type": "object",
