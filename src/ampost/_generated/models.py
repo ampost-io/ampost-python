@@ -1592,14 +1592,16 @@ class FeedbackReceipt(TypedDict):
 
 
 class CreateMediaUploadRequest(TypedDict):
-    #: File name for the direct upload, e.g. `launch.mp4`; it becomes the end of the file URL. Default `file`. Files uploaded on the page keep their own names.
+    #: Name for the direct upload, e.g. `launch.mp4`: the end of the file URL. Default `file`. Page uploads keep their own names.
     fileName: NotRequired[str]
+    #: Bytes you will PUT; send it when you make several links
+    sizeBytes: NotRequired[int]
 
 
 class MediaUploadLimits(TypedDict):
     #: Most files the upload page accepts
     maxFiles: int
-    #: Largest file, in bytes
+    #: Largest file `uploadUrl` takes, in bytes
     maxSizeBytes: int
     #: Accepted MIME types. Per-platform limits are in platforms_list.
     mimeTypes: List[str]
